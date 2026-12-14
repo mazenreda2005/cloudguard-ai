@@ -1,0 +1,6 @@
+title: Public bucket policy next to one limited to the organization
+labels:
+  - resource: aws_s3_bucket.site
+    vulnerable: [s3.public_policy]
+  - resource: aws_s3_bucket.shared
+    secure: [s3.public_policy]

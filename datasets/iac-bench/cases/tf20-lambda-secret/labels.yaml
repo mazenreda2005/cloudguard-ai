@@ -1,0 +1,6 @@
+title: Function with a literal password, and one that takes it from a variable
+labels:
+  - resource: aws_lambda_function.notify
+    vulnerable: [secrets.hardcoded]
+  - resource: aws_lambda_function.charge
+    secure: [secrets.hardcoded]

@@ -1,0 +1,10 @@
+title: Instances and volumes with and without IMDSv2 and encryption
+labels:
+  - resource: aws_instance.worker
+    vulnerable: [ec2.imdsv2]
+  - resource: aws_ebs_volume.scratch
+    vulnerable: [ebs.encryption]
+  - resource: aws_instance.hardened
+    secure: [ec2.imdsv2]
+  - resource: aws_ebs_volume.archive
+    secure: [ebs.encryption]

@@ -1,0 +1,35 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "C4", "PT", "RUF", "PLE"]
+ignore = [
+  "RUF001", # typographic quotes in user-facing text are intended
+  "S603",   # scanners are started without a shell, with fixed executables
+]
+
+[tool.ruff.lint.per-file-ignores]
+"app/ai/prompts.py" = ["E501"] # prose
+"tests/**" = ["E501", "S101", "S105", "S106", "S108"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.Form"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "hcl2.*", "fastembed.*", "pgvector.*", "lark.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "scanners: needs the real scanner binaries (scanner image)",
+]

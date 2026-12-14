@@ -1,0 +1,10 @@
+title: Topics and tables with and without encryption and recovery
+labels:
+  - resource: aws_sns_topic.alerts
+    vulnerable: [sns.encryption]
+  - resource: aws_sns_topic.payments
+    secure: [sns.encryption]
+  - resource: aws_dynamodb_table.sessions
+    vulnerable: [dynamodb.pitr]
+  - resource: aws_dynamodb_table.ledger
+    secure: [dynamodb.pitr]

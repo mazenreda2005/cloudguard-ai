@@ -1,0 +1,6 @@
+title: Single-region trail without validation next to a complete one
+labels:
+  - resource: aws_cloudtrail.single
+    vulnerable: [cloudtrail.multi_region, cloudtrail.log_validation]
+  - resource: aws_cloudtrail.organization
+    secure: [cloudtrail.multi_region, cloudtrail.log_validation]

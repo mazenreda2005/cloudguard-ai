@@ -1,0 +1,6 @@
+title: HTTP listener that forwards traffic, and one that only redirects to HTTPS
+labels:
+  - resource: aws_lb_listener.plain
+    vulnerable: [elb.https]
+  - resource: aws_lb_listener.redirect
+    secure: [elb.https]

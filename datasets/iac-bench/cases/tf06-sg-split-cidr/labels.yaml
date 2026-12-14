@@ -1,0 +1,6 @@
+title: Whole internet expressed as two half ranges
+labels:
+  - resource: aws_security_group.admin
+    vulnerable: [network.open_ingress]
+  - resource: aws_security_group.internal
+    secure: [network.open_ingress]

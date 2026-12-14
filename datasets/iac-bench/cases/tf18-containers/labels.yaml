@@ -1,0 +1,10 @@
+title: Registries and clusters that rely on insecure defaults
+labels:
+  - resource: aws_ecr_repository.api
+    vulnerable: [ecr.scan_on_push, ecr.immutable_tags]
+  - resource: aws_ecr_repository.worker
+    secure: [ecr.scan_on_push, ecr.immutable_tags]
+  - resource: aws_eks_cluster.main
+    vulnerable: [eks.public_endpoint]
+  - resource: aws_eks_cluster.private
+    secure: [eks.public_endpoint]

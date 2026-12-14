@@ -1,0 +1,6 @@
+title: Role that any AWS account can assume
+labels:
+  - resource: aws_iam_role.partner
+    vulnerable: [iam.public_trust]
+  - resource: aws_iam_role.lambda
+    secure: [iam.public_trust]

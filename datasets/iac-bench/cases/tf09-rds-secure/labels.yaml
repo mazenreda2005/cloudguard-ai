@@ -1,0 +1,4 @@
+title: Private, encrypted database with a managed password
+labels:
+  - resource: aws_db_instance.billing
+    secure: [rds.public_access, rds.encryption, rds.backup, secrets.hardcoded]

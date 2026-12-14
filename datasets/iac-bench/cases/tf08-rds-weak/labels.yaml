@@ -1,0 +1,4 @@
+title: Public, unencrypted database with a hardcoded password
+labels:
+  - resource: aws_db_instance.orders
+    vulnerable: [rds.public_access, rds.encryption, rds.backup, secrets.hardcoded]

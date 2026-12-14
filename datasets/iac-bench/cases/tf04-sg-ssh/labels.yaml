@@ -1,0 +1,6 @@
+title: SSH open to the internet next to a legitimate public HTTPS group
+labels:
+  - resource: aws_security_group.bastion
+    vulnerable: [network.open_ingress]
+  - resource: aws_security_group.web
+    secure: [network.open_ingress]

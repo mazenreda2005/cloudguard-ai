@@ -1,0 +1,10 @@
+title: File systems and log groups with and without encryption and retention
+labels:
+  - resource: aws_efs_file_system.shared
+    vulnerable: [efs.encryption]
+  - resource: aws_efs_file_system.vault
+    secure: [efs.encryption]
+  - resource: aws_cloudwatch_log_group.app
+    vulnerable: [cloudwatch.retention]
+  - resource: aws_cloudwatch_log_group.audit
+    secure: [cloudwatch.retention]

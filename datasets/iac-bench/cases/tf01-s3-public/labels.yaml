@@ -1,0 +1,4 @@
+title: Public bucket with no versioning or public access block
+labels:
+  - resource: aws_s3_bucket.media
+    vulnerable: [s3.public_access_block, s3.public_acl, s3.versioning]

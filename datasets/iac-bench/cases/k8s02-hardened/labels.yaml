@@ -1,0 +1,4 @@
+title: Hardened deployment
+labels:
+  - resource: Deployment.api
+    secure: [k8s.privileged, k8s.host_namespaces, k8s.host_path, k8s.image_tag, k8s.run_as_non_root, k8s.resource_limits, k8s.read_only_root, k8s.privilege_escalation]

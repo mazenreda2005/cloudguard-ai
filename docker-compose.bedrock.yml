@@ -1,0 +1,8 @@
+# Used by scripts/start-with-bedrock.ps1 to run against Amazon Bedrock on your own computer.
+# Only the AI worker receives the credentials. They are temporary and can only call the two models.
+services:
+  ai-worker:
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?run scripts/start-with-bedrock.ps1}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?run scripts/start-with-bedrock.ps1}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:?run scripts/start-with-bedrock.ps1}

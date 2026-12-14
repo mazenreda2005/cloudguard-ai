@@ -1,0 +1,4 @@
+title: Dynamic block opens ports to every IPv6 address
+labels:
+  - resource: aws_security_group.tools
+    vulnerable: [network.open_ingress]

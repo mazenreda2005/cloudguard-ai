@@ -1,0 +1,5 @@
+title: Public access block present but half disabled; versioning suspended
+labels:
+  - resource: aws_s3_bucket.logs
+    vulnerable: [s3.public_access_block, s3.versioning]
+    secure: [s3.public_acl]

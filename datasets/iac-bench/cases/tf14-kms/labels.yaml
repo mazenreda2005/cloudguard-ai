@@ -1,0 +1,6 @@
+title: Customer keys with and without rotation
+labels:
+  - resource: aws_kms_key.app
+    vulnerable: [kms.rotation]
+  - resource: aws_kms_key.data
+    secure: [kms.rotation]

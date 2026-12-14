@@ -1,0 +1,10 @@
+# API and AI worker only. The scan worker never installs these.
+-r requirements-core.txt
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20
+alembic>=1.15,<2
+httpx>=0.28,<1
+boto3>=1.40,<2
+anthropic>=1.0,<2
+fastembed>=0.7,<1

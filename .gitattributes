@@ -1,0 +1,4 @@
+# Shell scripts and Dockerfiles run on Linux, so they need LF line endings.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.ps1 text eol=crlf

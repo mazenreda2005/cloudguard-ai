@@ -1,0 +1,6 @@
+title: Administrator policy next to a deny guardrail that looks similar
+labels:
+  - resource: aws_iam_policy.deploy
+    vulnerable: [iam.admin_policy]
+  - resource: aws_iam_policy.guardrail
+    secure: [iam.admin_policy]

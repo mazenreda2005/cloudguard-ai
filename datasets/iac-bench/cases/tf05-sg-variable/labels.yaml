@@ -1,0 +1,4 @@
+title: Database port opened through a variable default
+labels:
+  - resource: aws_security_group.db
+    vulnerable: [network.open_ingress]

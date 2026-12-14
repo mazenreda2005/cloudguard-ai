@@ -1,0 +1,4 @@
+title: Private, versioned bucket configured through helper resources
+labels:
+  - resource: aws_s3_bucket.records
+    secure: [s3.public_access_block, s3.public_acl, s3.versioning]

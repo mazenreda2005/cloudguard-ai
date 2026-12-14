@@ -1,0 +1,18 @@
+# Adds CloudWatch logging on an EC2 instance:
+#   docker compose -f docker-compose.yml -f docker-compose.aws.yml up -d --build
+# Credentials come from the instance role. Set LLM_PROVIDER, STORAGE_BACKEND and S3_BUCKET in .env.
+x-logs: &logs
+  logging: !override
+    driver: awslogs
+    options:
+      awslogs-region: ${AWS_REGION:-eu-north-1}
+      awslogs-group: /cloudguard/app
+      tag: "{{.Name}}/{{.ID}}"
+
+services:
+  db: *logs
+  migrate: *logs
+  api: *logs
+  scan-worker: *logs
+  ai-worker: *logs
+  web: *logs

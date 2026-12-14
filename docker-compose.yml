@@ -1,0 +1,123 @@
+# CloudGuard AI, local stack. Create .env with scripts/setup.ps1 first.
+name: cloudguard
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=512m,mode=1777"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-database-url: &database-url
+  DATABASE_URL: postgresql+psycopg://cloudguard:${POSTGRES_PASSWORD:?run scripts/setup.ps1 first}@db/cloudguard
+
+x-app: &app
+  <<: *hardening
+  image: cloudguard-app
+  build: { context: ., dockerfile: backend/Dockerfile, target: app }
+
+services:
+  db:
+    image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061 # pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cloudguard
+      POSTGRES_DB: cloudguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup.ps1 first}
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    networks: [internal]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "cloudguard", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment: *database-url
+    networks: [internal]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    environment:
+      <<: *database-url
+      APP_ENV: ${APP_ENV:-development}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      REQUIRE_FOUR_EYES: ${REQUIRE_FOUR_EYES:-false}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      # Shown on the system page and recorded with each request. Keys go to the AI worker only.
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_DAILY_TOKEN_LIMIT: ${LLM_DAILY_TOKEN_LIMIT:-2000000}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+    volumes: ["artifacts:/data"]
+    networks: [internal, edge]
+    mem_limit: 512m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      start_period: 20s
+
+  # Runs the scanners on untrusted files: no internet access and no cloud or LLM credentials.
+  scan-worker:
+    <<: *hardening
+    image: cloudguard-scanner
+    build: { context: ., dockerfile: backend/Dockerfile, target: scanner }
+    environment:
+      <<: *database-url
+      HOME: /tmp
+    networks: [internal]
+    mem_limit: 2g
+    pids_limit: 512
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  ai-worker:
+    <<: *app
+    command: ["python", "-m", "app.worker", "--kinds", "ai"]
+    environment:
+      <<: *database-url
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_STRONG_MODEL: ${LLM_STRONG_MODEL:-}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-16000}
+      LLM_DAILY_TOKEN_LIMIT: ${LLM_DAILY_TOKEN_LIMIT:-2000000}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-300}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+    networks: [internal, edge]
+    mem_limit: 1g
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    <<: *hardening
+    image: cloudguard-web
+    build: { context: frontend }
+    ports: ["127.0.0.1:${WEB_PORT:-5173}:8080"]
+    networks: [edge]
+    mem_limit: 64m
+    depends_on: [api]
+
+networks:
+  edge:
+  internal:
+    internal: true
+
+volumes:
+  db-data:
+  artifacts:

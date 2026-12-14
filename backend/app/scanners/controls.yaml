@@ -1,0 +1,316 @@
+# Canonical security controls and the scanner rules that check them.
+#
+# Mapped from each tool's published rule title and description, before any tool
+# was scored against the evaluation dataset. A rule belongs to at most one
+# control. Rules without a control are still reported, just not merged.
+# "title:" entries match the start of the rule title, for tools that generate ids.
+
+s3.public_access_block:
+  title: S3 bucket does not fully block public access
+  severity: high
+  category: storage
+  checkov: [CKV2_AWS_6, CKV_AWS_53, CKV_AWS_54, CKV_AWS_55, CKV_AWS_56]
+  kics: [d0cc8694-fcad-43ff-ac86-32331d7e867f, 1a4bc881-9f69-4d44-8c9a-d37d08f54c50, 4fa66806-0dd9-4f8d-9480-3174d39c7c91, 1ec253ab-c220-4d63-b2de-5b40e0af9293]
+  trivy: [AWS-0086, AWS-0087, AWS-0091, AWS-0093, AWS-0094]
+s3.public_acl:
+  title: S3 bucket ACL grants public access
+  severity: critical
+  category: storage
+  checkov: [CKV_AWS_20, CKV_AWS_57, CKV_AWS_375, CKV2_AWS_43]
+  kics: [38c5ee0d-7f22-4260-ab72-5073048df100, 57b9893d-33b1-4419-bcea-a717ea87e139]
+  trivy: [AWS-0092]
+s3.public_policy:
+  title: S3 bucket policy allows any principal
+  severity: critical
+  category: storage
+  checkov: [CKV_AWS_70]
+  kics: [7af43613-6bb9-4a0e-8c4d-1314b799425e, 1df37f4b-7197-45ce-83f8-9994d2fcf885, 66c6f96f-2d9e-417e-a998-9058aeeecd44, d24c0755-c028-44b1-b503-8e719c898832, ffdf4b37-7703-4dfe-a682-9d2e99bc6c09, a4966c4f-9141-48b8-a564-ffe9959945bc]
+s3.versioning:
+  title: S3 bucket versioning is not enabled
+  severity: medium
+  category: storage
+  checkov: [CKV_AWS_21]
+  kics: [568a4d22-3517-44a6-a7ad-6a7eed88722c]
+  trivy: [AWS-0090]
+s3.logging:
+  title: S3 bucket access logging is not enabled
+  severity: low
+  category: logging
+  checkov: [CKV_AWS_18]
+  kics: [f861041c-8c9f-4156-acfc-5e6e524f5884]
+  trivy: [AWS-0089]
+s3.customer_key:
+  title: S3 bucket is not encrypted with a customer managed key
+  severity: low
+  category: encryption
+  checkov: [CKV_AWS_145]
+  trivy: [AWS-0132]
+s3.tls_only:
+  title: S3 bucket policy accepts unencrypted HTTP requests
+  severity: medium
+  category: encryption
+  checkov: [CKV_AWS_379]
+  kics: [4bc4dd4c-7d8d-405e-a0fb-57fa4c31b4d9]
+network.open_ingress:
+  title: Security group allows inbound traffic from any address
+  severity: high
+  category: network
+  checkov: [CKV_AWS_24, CKV_AWS_25, CKV_AWS_277]
+  kics: [65905cec-d691-4320-b320-2000436cb696, 151187cb-0efc-481c-babd-ad24e3c9bc22, 381c3f2a-ef6f-4eff-99f7-b169cda3422c, 590d878b-abdc-428f-895a-e2b68a0e1998, 4728cd65-a20c-49da-8b31-9c08b423e4db]
+  trivy: [AWS-0107]
+network.open_egress:
+  title: Security group allows outbound traffic to any address
+  severity: low
+  category: network
+  checkov: [CKV_AWS_382]
+  trivy: [AWS-0104]
+rds.public_access:
+  title: Database is publicly accessible
+  severity: critical
+  category: network
+  checkov: [CKV_AWS_17]
+  kics: [35113e6f-2c6b-414d-beec-7a9482d3b2d1]
+  trivy: [AWS-0180]
+rds.encryption:
+  title: Database storage is not encrypted
+  severity: high
+  category: encryption
+  checkov: [CKV_AWS_16, CKV_AWS_96]
+  kics: [08bd0760-8752-44e1-9779-7bb369b2b4e4, 656880aa-1388-488f-a6d4-8f73c23149b2, 3199c26c-7871-4cb3-99c2-10a59244ce7f]
+  trivy: [AWS-0079, AWS-0080]
+rds.backup:
+  title: Database automated backups are disabled
+  severity: medium
+  category: resilience
+  checkov: [CKV_AWS_133]
+  kics: [1dc73fb4-5b51-430c-8c5f-25dcf9090b02, e542bd46-58c4-4e0f-a52a-1fb4f9548e02]
+  trivy: [AWS-0077]
+rds.deletion_protection:
+  title: Database deletion protection is disabled
+  severity: low
+  category: resilience
+  checkov: [CKV_AWS_293, CKV_AWS_139]
+  trivy: [AWS-0177]
+rds.iam_auth:
+  title: Database IAM authentication is disabled
+  severity: low
+  category: identity
+  checkov: [CKV_AWS_161, CKV_AWS_162]
+  kics: [88fd05e0-ac0e-43d2-ba6d-fc0ba60ae1a6]
+  trivy: [AWS-0176]
+ebs.encryption:
+  title: EBS volume is not encrypted
+  severity: high
+  category: encryption
+  checkov: [CKV_AWS_3]
+  kics: [cc997676-481b-4e93-aa81-d19f8c5e9b12]
+  trivy: [AWS-0026]
+ec2.root_volume_encryption:
+  title: Instance block devices are not encrypted
+  severity: medium
+  category: encryption
+  checkov: [CKV_AWS_8]
+  trivy: [AWS-0131]
+ec2.imdsv2:
+  title: Instance metadata service v2 is not required
+  severity: high
+  category: identity
+  checkov: [CKV_AWS_79]
+  kics: [c306ac53-ee5b-41d3-86a9-0fd2722b4e67]
+  trivy: [AWS-0028, AWS-0130]
+iam.admin_policy:
+  title: IAM policy grants full administrator access
+  severity: critical
+  category: identity
+  checkov: [CKV_AWS_1, CKV_AWS_49, CKV_AWS_62, CKV_AWS_63, CKV2_AWS_40]
+  kics: [2f37c4a3-58b9-4afe-8a87-d7f1d2286f84, 575a2155-6af1-4026-b1af-d5bc8fe2a904]
+iam.broad_permissions:
+  title: IAM policy allows sensitive actions without limits
+  severity: medium
+  category: identity
+  checkov: [CKV_AWS_107, CKV_AWS_108, CKV_AWS_109, CKV_AWS_110, CKV_AWS_111, CKV_AWS_286, CKV_AWS_287, CKV_AWS_288, CKV_AWS_289, CKV_AWS_290, CKV_AWS_355, CKV_AWS_356]
+  kics: [ba2ed23b-52d3-45ca-be25-f6c358d45abd]
+  trivy: [AWS-0057]
+iam.public_trust:
+  title: IAM role can be assumed by any principal
+  severity: critical
+  category: identity
+  checkov: [CKV_AWS_60]
+  kics: [12b7e704-37f0-4d1e-911a-44bf60c48c21]
+kms.rotation:
+  title: KMS key rotation is not enabled
+  severity: medium
+  category: encryption
+  checkov: [CKV_AWS_7]
+  kics: [22fbfeac-7b5a-421a-8a27-7a2178bb910b]
+  trivy: [AWS-0065]
+cloudtrail.multi_region:
+  title: CloudTrail does not cover all regions
+  severity: medium
+  category: logging
+  checkov: [CKV_AWS_67]
+  kics: [8173d5eb-96b5-4aa6-a71b-ecfa153c123d]
+  trivy: [AWS-0014]
+cloudtrail.log_validation:
+  title: CloudTrail log file validation is disabled
+  severity: medium
+  category: logging
+  checkov: [CKV_AWS_36]
+  kics: [52ffcfa6-6c70-4ea6-8376-d828d3961669]
+  trivy: [AWS-0016]
+cloudtrail.customer_key:
+  title: CloudTrail logs are not encrypted with a customer managed key
+  severity: low
+  category: encryption
+  checkov: [CKV_AWS_35]
+  kics: [5d9e3164-9265-470c-9a10-57ae454ac0c7]
+  trivy: [AWS-0015]
+elb.https:
+  title: Load balancer listener serves plain HTTP
+  severity: high
+  category: encryption
+  checkov: [CKV_AWS_2]
+  kics: [de7f5e83-da88-4046-871f-ea18504b1d43]
+  trivy: [AWS-0054]
+sns.encryption:
+  title: SNS topic is not encrypted
+  severity: medium
+  category: encryption
+  checkov: [CKV_AWS_26]
+  kics: [28545147-2fc6-42d5-a1f9-cf226658e591]
+  trivy: [AWS-0095]
+sqs.encryption:
+  title: SQS queue is not encrypted
+  severity: medium
+  category: encryption
+  checkov: [CKV_AWS_27]
+  trivy: [AWS-0096]
+dynamodb.pitr:
+  title: DynamoDB point-in-time recovery is disabled
+  severity: medium
+  category: resilience
+  checkov: [CKV_AWS_28]
+  kics: [741f1291-47ac-4a85-a07b-3d32a9d6bd3e]
+  trivy: [AWS-0024]
+ecr.scan_on_push:
+  title: ECR images are not scanned on push
+  severity: medium
+  category: supply-chain
+  checkov: [CKV_AWS_163]
+  kics: [9630336b-3fed-4096-8173-b9afdfe346a7]
+  trivy: [AWS-0030]
+ecr.immutable_tags:
+  title: ECR image tags can be overwritten
+  severity: medium
+  category: supply-chain
+  checkov: [CKV_AWS_51]
+  kics: [d1846b12-20c5-4d45-8798-fc35b79268eb]
+  trivy: [AWS-0031]
+eks.public_endpoint:
+  title: EKS API endpoint is public
+  severity: high
+  category: network
+  checkov: [CKV_AWS_38, CKV_AWS_39]
+  kics: [42f4b905-3736-4213-bfe9-c0660518cda8, 61cf9883-1752-4768-b18c-0d57f2737709]
+  trivy: [AWS-0040, AWS-0041]
+efs.encryption:
+  title: EFS file system is not encrypted
+  severity: high
+  category: encryption
+  checkov: [CKV_AWS_42]
+  kics: [48207659-729f-4b5c-9402-f884257d794f]
+  trivy: [AWS-0037]
+cloudwatch.retention:
+  title: Log group has no retention period
+  severity: low
+  category: logging
+  checkov: [CKV_AWS_66]
+  kics: [ef0b316a-211e-42f1-888e-64efe172b755]
+secrets.hardcoded:
+  title: Secret is hardcoded in the code
+  severity: critical
+  category: secrets
+  checkov: [CKV_AWS_45, CKV_AWS_46, "title:Base64 High Entropy", "title:Secret Keyword", "title:AWS Access Key", "title:Private Key", "title:Basic Auth", "title:Hex High Entropy", "title:Random High Entropy"]
+  kics: ["title:Passwords And Secrets"]
+k8s.privileged:
+  title: Container runs in privileged mode
+  severity: critical
+  category: workload
+  checkov: [CKV_K8S_16]
+  kics: [dd29336b-fe57-445b-a26e-e6aa867ae609]
+  trivy: [KSV-0017]
+k8s.privilege_escalation:
+  title: Container allows privilege escalation
+  severity: high
+  category: workload
+  checkov: [CKV_K8S_20]
+  kics: [5572cc5e-1e4c-4113-92a6-7a8a3bd25e6d]
+  trivy: [KSV-0001]
+k8s.host_namespaces:
+  title: Pod shares a host namespace
+  severity: high
+  category: workload
+  checkov: [CKV_K8S_17, CKV_K8S_18, CKV_K8S_19]
+  kics: [6b6bdfb3-c3ae-44cb-88e4-7405c1ba2c8a, 302736f4-b16c-41b8-befe-c0baffa0bd9d, cd290efd-6c82-4e9d-a698-be12ae31d536]
+  trivy: [KSV-0008, KSV-0009, KSV-0010]
+k8s.host_path:
+  title: Pod mounts a host directory
+  severity: high
+  category: workload
+  checkov: [CKV_K8S_27]
+  kics: [aa8f7a35-9923-4cad-bd61-a19b7f6aac91, 5308a7a8-06f8-45ac-bf10-791fe21de46e]
+  trivy: [KSV-0023, KSV-0121]
+k8s.image_tag:
+  title: Container image tag is missing or latest
+  severity: medium
+  category: supply-chain
+  checkov: [CKV_K8S_14]
+  kics: [583053b7-e632-46f0-b989-f81ff8045385]
+  trivy: [KSV-0013]
+k8s.run_as_non_root:
+  title: Container may run as root
+  severity: high
+  category: workload
+  checkov: [CKV_K8S_23]
+  kics: [cf34805e-3872-4c08-bf92-6ff7bb0cfadb]
+  trivy: [KSV-0012]
+k8s.low_uid:
+  title: Container runs with a low user ID
+  severity: low
+  category: workload
+  checkov: [CKV_K8S_40]
+  kics: [02323c00-cdc3-4fdc-a310-4f2b3e7a1660]
+  trivy: [KSV-0020, KSV-0021]
+k8s.resource_limits:
+  title: Container has no CPU or memory limit
+  severity: medium
+  category: resilience
+  checkov: [CKV_K8S_11, CKV_K8S_13]
+  kics: [4ac0e2b7-d2d2-4af7-8799-e8de6721ccda, b14d1bc4-a208-45db-92f0-e21f8e2588e9]
+  trivy: [KSV-0011, KSV-0018]
+k8s.read_only_root:
+  title: Container root file system is writable
+  severity: medium
+  category: workload
+  checkov: [CKV_K8S_22]
+  kics: [a9c2f49d-0671-4fc9-9ece-f4e261e128d0]
+  trivy: [KSV-0014]
+k8s.capabilities:
+  title: Container keeps default Linux capabilities
+  severity: medium
+  category: workload
+  checkov: [CKV_K8S_28, CKV_K8S_37]
+  kics: [dbbc6705-d541-43b0-b166-dd4be8208b54, 268ca686-7fb7-4ae9-b129-955a2a89064e]
+  trivy: [KSV-0003, KSV-0004, KSV-0106]
+k8s.seccomp:
+  title: Seccomp profile is not set
+  severity: low
+  category: workload
+  checkov: [CKV_K8S_31]
+  kics: [f377b83e-bd07-4f48-a591-60c82b14a78b]
+  trivy: [KSV-0030, KSV-0104]
+scan.suppression:
+  title: A comment in the code hides scanner findings
+  severity: medium
+  category: governance
+  cloudguard: [CG_SUPPRESSION]
