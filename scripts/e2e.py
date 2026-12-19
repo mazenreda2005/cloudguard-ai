@@ -93,9 +93,10 @@ def main() -> None:
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument("--evaluate", action="store_true")
+    parser.add_argument("--url", help="Base address, for example the load balancer. Default: this machine.")
     options = parser.parse_args()
     env = settings(options.env_file)
-    client = Client(f"http://127.0.0.1:{env.get('WEB_PORT', '5173')}")
+    client = Client(options.url or f"http://127.0.0.1:{env.get('WEB_PORT', '5173')}")
 
     check(client.call("GET", "/projects")[0] == 401, "requests without a session are refused")
     client.ok(

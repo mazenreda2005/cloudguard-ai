@@ -50,7 +50,7 @@ data "aws_iam_policy_document" "app" {
     ]
   }
 
-  # The benchmark for evaluations, and the application archive that the instance installs from.
+  # The benchmark for evaluations, and the application archive that each instance installs from.
   statement {
     sid     = "ReadDatasetAndRelease"
     actions = ["s3:GetObject"]
@@ -71,6 +71,30 @@ data "aws_iam_policy_document" "app" {
     }
   }
 
+
+  # At boot: the RDS master password, which RDS manages in Secrets Manager.
+  dynamic "statement" {
+    for_each = aws_db_instance.app
+    content {
+      sid       = "ReadDatabaseSecret"
+      actions   = ["secretsmanager:GetSecretValue"]
+      resources = [statement.value.master_user_secret[0].secret_arn]
+    }
+  }
+
+  # At boot: settings under /cloudguard/ (model provider, optional API key, the administrator password).
+  statement {
+    sid       = "ReadOwnParameters"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${var.account_id}:parameter${local.params}/*"]
+  }
+
+  # The first instance stores the administrator password it generated. Later ones only read it.
+  statement {
+    sid       = "StoreAdminPassword"
+    actions   = ["ssm:PutParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${var.account_id}:parameter${local.params}/admin-password"]
+  }
 
   statement {
     sid       = "WriteLogs"

@@ -1,0 +1,26 @@
+# Runs the stack on an Auto Scaling instance (infra/terraform/app-setup.sh.tftpl starts it):
+#   docker compose -f docker-compose.yml -f docker-compose.aws.yml -f docker-compose.asg.yml up -d --build
+# The database is Amazon RDS, shared by every instance. The `db` service becomes a small TCP proxy to RDS, so the
+# scan worker keeps its internal-only network and still reaches the database. The web port is published on the
+# instance for the load balancer; the security group admits the load balancer only.
+services:
+  db:
+    image: cloudguard-app
+    build: { context: ., dockerfile: backend/Dockerfile, target: app }
+    command: ["python", "-m", "app.db_proxy"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: !override
+      DB_UPSTREAM_HOST: ${RDS_HOST:?set RDS_HOST}
+      DB_UPSTREAM_PORT: "5432"
+    volumes: !reset []
+    networks: [internal, edge]
+    mem_limit: 64m
+    healthcheck: !override
+      test: ["CMD", "python", "-c", "import os,socket; socket.create_connection((os.environ['DB_UPSTREAM_HOST'], 5432), 3).close()"]
+      interval: 10s
+      retries: 30
+
+  web:
+    ports: !override ["${WEB_PORT:-5173}:8080"]

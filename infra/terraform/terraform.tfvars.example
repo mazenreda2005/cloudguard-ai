@@ -1,4 +1,10 @@
 account_id = "123456789012"
 
-# Also create the virtual machine. It costs about $0.05 per hour.
+# Also create the network, load balancer, Auto Scaling group, database and idle-stop function.
+# Running with one instance it costs about $0.13 per hour; scaled to zero, about $0.08 per hour (see docs/AWS_DEPLOYMENT.md).
 create_instance = false
+
+# One IAM user per team member, in the group cloudguard-team. No password or access key is created:
+# each person sets their own console password and MFA, or an administrator does it in the console.
+team_members = []
+# team_members = ["first.member", "second.member"]

@@ -28,17 +28,26 @@ def test_decide(usage: Usage, stop: bool, reason: str) -> None:
     assert reason in why
 
 
+class FakeAutoScaling:
+    def __init__(self, desired: int, instances: list[str]) -> None:
+        self.desired, self.instances = desired, instances
+        self.updates: list[dict[str, Any]] = []
+
+    def describe_auto_scaling_groups(self, AutoScalingGroupNames: list[str]) -> dict[str, Any]:
+        group = {"DesiredCapacity": self.desired, "Instances": [{"InstanceId": i} for i in self.instances]}
+        return {"AutoScalingGroups": [group]}
+
+    def update_auto_scaling_group(self, **kwargs: Any) -> None:
+        self.updates.append(kwargs)
+
+
 class FakeEc2:
-    def __init__(self, state: str, launched: datetime) -> None:
-        self.state, self.launched = state, launched
-        self.stopped: list[str] = []
+    def __init__(self, launched: list[datetime]) -> None:
+        self.launched = launched
 
     def describe_instances(self, InstanceIds: list[str]) -> dict[str, Any]:
-        instance = {"InstanceId": InstanceIds[0], "State": {"Name": self.state}, "LaunchTime": self.launched}
-        return {"Reservations": [{"Instances": [instance]}]}
-
-    def stop_instances(self, InstanceIds: list[str]) -> None:
-        self.stopped += InstanceIds
+        instances = [{"InstanceId": i, "LaunchTime": t} for i, t in zip(InstanceIds, self.launched, strict=False)]
+        return {"Reservations": [{"Instances": instances}]}
 
 
 class FakeCloudWatch:
@@ -52,33 +61,87 @@ class FakeCloudWatch:
         return {"MetricDataResults": [{"Id": q["Id"], "Values": self.values[q["Id"]]} for q in MetricDataQueries]}
 
 
+class FakeRds:
+    def __init__(self, error: str | None = None) -> None:
+        self.error = error
+        self.stopped: list[str] = []
+
+    def stop_db_instance(self, DBInstanceIdentifier: str) -> None:
+        if self.error:
+            exc = RuntimeError(self.error)
+            exc.response = {"Error": {"Code": self.error}}  # type: ignore[attr-defined]
+            raise exc
+        self.stopped.append(DBInstanceIdentifier)
+
+
 @pytest.fixture(autouse=True)
 def env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name, value in {"INSTANCE_ID": "i-123", "METRIC_NAMESPACE": "CloudGuard", "IDLE_MINUTES": "60"}.items():
+    values = {"ASG_NAME": "cloudguard", "DB_INSTANCE_ID": "cloudguard", "METRIC_NAMESPACE": "CloudGuard"}
+    for name, value in values.items():
         monkeypatch.setenv(name, value)
+    monkeypatch.setenv("IDLE_MINUTES", "60")
 
 
-def test_stops_an_idle_instance() -> None:
-    ec2, cloudwatch = FakeEc2("running", NOW - timedelta(hours=3)), FakeCloudWatch([0, 0], [3.0, 5.5])
-    result = idle.handler({}, None, ec2, cloudwatch)
-    assert (result["action"], ec2.stopped) == ("stopped", ["i-123"])
+def run(group: FakeAutoScaling, ec2: FakeEc2, cloudwatch: FakeCloudWatch, rds: FakeRds) -> dict[str, Any]:
+    return idle.handler({}, None, group, ec2, cloudwatch, rds)
+
+
+def test_scales_an_idle_group_to_zero_and_stops_the_database() -> None:
+    group, rds = FakeAutoScaling(1, ["i-1"]), FakeRds()
+    cloudwatch = FakeCloudWatch([0, 0], [3.0, 5.5])
+    result = run(group, FakeEc2([NOW - timedelta(hours=3)]), cloudwatch, rds)
+    assert result["action"] == "stopped"
+    assert group.updates == [{"AutoScalingGroupName": "cloudguard", "MinSize": 0, "DesiredCapacity": 0}]
+    assert (rds.stopped, result["database"]) == (["cloudguard"], "stopping")
     cpu = next(q for q in cloudwatch.queries if q["Id"] == "cpu")["MetricStat"]["Metric"]
-    assert cpu["Dimensions"] == [{"Name": "InstanceId", "Value": "i-123"}]
+    assert cpu["Dimensions"] == [{"Name": "AutoScalingGroupName", "Value": "cloudguard"}]
 
 
-def test_keeps_a_used_instance_running() -> None:
-    ec2 = FakeEc2("running", NOW - timedelta(hours=3))
-    result = idle.handler({}, None, ec2, FakeCloudWatch([4], [3.0]))
-    assert (result["action"], ec2.stopped) == ("none", [])
+def test_keeps_a_used_group_running() -> None:
+    group = FakeAutoScaling(2, ["i-1", "i-2"])
+    result = run(group, FakeEc2([NOW - timedelta(hours=3)] * 2), FakeCloudWatch([4], [3.0]), FakeRds())
+    assert (result["action"], group.updates) == ("none", [])
+
+
+def test_a_new_instance_counts_as_a_fresh_start() -> None:
+    launched = [NOW - timedelta(hours=3), NOW - timedelta(minutes=10)]
+    result = run(FakeAutoScaling(2, ["i-1", "i-2"]), FakeEc2(launched), FakeCloudWatch([], [2.0]), FakeRds())
+    assert (result["action"], result["reason"]) == ("none", "started 10 minutes ago")
+
+
+def test_a_pending_instance_counts_as_a_fresh_start() -> None:
+    result = run(FakeAutoScaling(1, []), FakeEc2([]), FakeCloudWatch([], [2.0]), FakeRds())
+    assert result["reason"] == "started 0 minutes ago"
 
 
 def test_dry_run_only_reports(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DRY_RUN", "true")
-    ec2 = FakeEc2("running", NOW - timedelta(hours=3))
-    assert idle.handler({}, None, ec2, FakeCloudWatch([], [2.0]))["action"] == "would_stop"
-    assert ec2.stopped == []
+    group = FakeAutoScaling(1, ["i-1"])
+    result = run(group, FakeEc2([NOW - timedelta(hours=3)]), FakeCloudWatch([], [2.0]), FakeRds())
+    assert (result["action"], group.updates) == ("would_stop", [])
 
 
-def test_ignores_a_stopped_instance() -> None:
-    ec2 = FakeEc2("stopped", NOW - timedelta(hours=3))
-    assert idle.handler({}, None, ec2, FakeCloudWatch([], []))["reason"] == "the instance is stopped"
+def test_a_group_at_zero_stops_a_database_that_restarted() -> None:
+    group, rds = FakeAutoScaling(0, []), FakeRds()
+    result = run(group, FakeEc2([]), FakeCloudWatch([], []), rds)
+    assert result["reason"] == "the group is already at zero instances"
+    assert (result["action"], result["database"]) == ("none", "stopping")
+    assert (rds.stopped, group.updates) == (["cloudguard"], [])
+
+
+def test_a_group_at_zero_leaves_a_stopped_database_alone() -> None:
+    result = run(FakeAutoScaling(0, []), FakeEc2([]), FakeCloudWatch([], []), FakeRds("InvalidDBInstanceState"))
+    assert result["database"] == "not stopped: InvalidDBInstanceState"
+
+
+def test_dry_run_at_zero_does_not_stop_the_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DRY_RUN", "true")
+    rds = FakeRds()
+    result = run(FakeAutoScaling(0, []), FakeEc2([]), FakeCloudWatch([], []), rds)
+    assert (rds.stopped, result["database"]) == ([], "would stop if running")
+
+
+def test_a_database_that_cannot_stop_is_reported() -> None:
+    rds = FakeRds("InvalidDBInstanceState")
+    result = run(FakeAutoScaling(1, ["i-1"]), FakeEc2([NOW - timedelta(hours=3)]), FakeCloudWatch([], [1.0]), rds)
+    assert (result["action"], result["database"]) == ("stopped", "not stopped: InvalidDBInstanceState")

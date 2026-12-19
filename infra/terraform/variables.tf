@@ -18,7 +18,7 @@ variable "region" {
 }
 
 variable "create_instance" {
-  description = "Also create a virtual machine that runs the whole stack. It costs money for every hour it exists."
+  description = "Also create the VPC, load balancer, Auto Scaling group and database that run the stack. They cost money for every hour they exist."
   type        = bool
   default     = false
 }
@@ -44,4 +44,38 @@ variable "bedrock_regions" {
   description = "Regions the EU inference profiles route to, from: aws bedrock list-inference-profiles --region eu-north-1"
   type        = set(string)
   default     = ["eu-north-1", "eu-west-1", "eu-west-3", "eu-central-1", "eu-south-1", "eu-south-2"]
+}
+
+variable "db_instance_class" {
+  description = "RDS instance class. The application needs little: one small database shared by all instances."
+  type        = string
+  default     = "db.t4g.micro"
+}
+
+variable "db_multi_az" {
+  description = "A standby database in the second zone. Doubles the database cost."
+  type        = bool
+  default     = false
+}
+
+variable "asg_min" {
+  type    = number
+  default = 1
+}
+
+variable "asg_max" {
+  type    = number
+  default = 3
+}
+
+variable "scale_cpu_target" {
+  description = "Average CPU of the group, in percent, that target tracking keeps."
+  type        = number
+  default     = 60
+}
+
+variable "team_members" {
+  description = "One IAM user is created for each name. Each person sets their own console password."
+  type        = set(string)
+  default     = []
 }

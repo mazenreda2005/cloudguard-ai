@@ -1,5 +1,5 @@
 # CloudWatch: metrics taken from the application's JSON logs, alarms, and one dashboard.
-# The containers send their logs to /cloudguard/app (docker-compose.aws.yml).
+# The containers on every instance send their logs to /cloudguard/app (docker-compose.aws.yml).
 
 locals {
   namespace = "CloudGuard"
@@ -11,7 +11,9 @@ locals {
     JobsFailed   = ["{ $.event = \"job_failed\" }", "1", "Count"]
     AppErrors    = ["{ $.level = \"ERROR\" }", "1", "Count"]
   }
-  instance_dimension = { InstanceId = one(aws_instance.app[*].id) }
+  group_name = one(aws_autoscaling_group.app[*].name)
+  alb        = one(aws_lb.app[*].arn_suffix)
+  target     = one(aws_lb_target_group.web[*].arn_suffix)
 }
 
 resource "aws_cloudwatch_log_metric_filter" "app" {
@@ -45,10 +47,10 @@ resource "aws_cloudwatch_metric_alarm" "app_errors" {
 resource "aws_cloudwatch_metric_alarm" "high_cpu" {
   count               = local.instances
   alarm_name          = "cloudguard-high-cpu"
-  alarm_description   = "CPU above 80% for 15 minutes: scans are queueing up. Consider a larger instance."
+  alarm_description   = "Average CPU of the group above 80% for 15 minutes. Scaling adds instances; if the group is at its maximum, scans are queueing up."
   namespace           = "AWS/EC2"
   metric_name         = "CPUUtilization"
-  dimensions          = local.instance_dimension
+  dimensions          = { AutoScalingGroupName = local.group_name }
   statistic           = "Average"
   period              = 300
   evaluation_periods  = 3
@@ -57,21 +59,20 @@ resource "aws_cloudwatch_metric_alarm" "high_cpu" {
   treat_missing_data  = "notBreaching"
 }
 
-# A failed host check moves the instance to healthy hardware, keeping its disk, IP and ID.
-resource "aws_cloudwatch_metric_alarm" "recover" {
+# Requests that the load balancer itself answered with an error: no healthy instance, or one failed to answer.
+resource "aws_cloudwatch_metric_alarm" "alb_errors" {
   count               = local.instances
-  alarm_name          = "cloudguard-system-check-recover"
-  alarm_description   = "The AWS host failed its status check. The instance is recovered automatically."
-  namespace           = "AWS/EC2"
-  metric_name         = "StatusCheckFailed_System"
-  dimensions          = local.instance_dimension
-  statistic           = "Maximum"
-  period              = 60
-  evaluation_periods  = 2
-  threshold           = 1
+  alarm_name          = "cloudguard-load-balancer-errors"
+  alarm_description   = "The load balancer returned 5 or more errors in 5 minutes. Check the target health and the setup log of new instances."
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HTTPCode_ELB_5XX_Count"
+  dimensions          = { LoadBalancer = local.alb }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 5
   comparison_operator = "GreaterThanOrEqualToThreshold"
   treat_missing_data  = "notBreaching"
-  alarm_actions       = ["arn:aws:automate:${var.region}:ec2:recover"]
 }
 
 resource "aws_cloudwatch_dashboard" "main" {
@@ -83,25 +84,47 @@ resource "aws_cloudwatch_dashboard" "main" {
         type = "alarm", x = 0, y = 0, width = 24, height = 2
         properties = {
           title = "Alarms"
-          alarms = concat(
-            [aws_cloudwatch_metric_alarm.app_errors.arn, aws_cloudwatch_metric_alarm.high_cpu[0].arn],
-            [aws_cloudwatch_metric_alarm.recover[0].arn, aws_cloudwatch_metric_alarm.idle_stop_errors[0].arn],
-          )
+          alarms = [
+            aws_cloudwatch_metric_alarm.app_errors.arn, aws_cloudwatch_metric_alarm.high_cpu[0].arn,
+            aws_cloudwatch_metric_alarm.alb_errors[0].arn, aws_cloudwatch_metric_alarm.idle_stop_errors[0].arn,
+          ]
         }
       },
       {
         type = "metric", x = 0, y = 2, width = 8, height = 6
         properties = {
-          title = "EC2 CPU (%)", region = var.region, view = "timeSeries", stat = "Average", period = 300
-          yAxis = { left = { min = 0, max = 100 } }
+          title       = "CPU of the Auto Scaling group (%)", region = var.region, view = "timeSeries", period = 60
+          yAxis       = { left = { min = 0, max = 100 } }
+          annotations = { horizontal = [{ value = var.scale_cpu_target, label = "Scaling target" }] }
           metrics = [
-            ["AWS/EC2", "CPUUtilization", "InstanceId", local.instance_dimension.InstanceId, { label = "Average" }],
-            ["...", { stat = "Maximum", label = "Peak" }],
+            ["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", local.group_name, { stat = "Average", label = "Average" }],
+            ["...", { stat = "Maximum", label = "Busiest instance" }],
           ]
         }
       },
       {
         type = "metric", x = 8, y = 2, width = 8, height = 6
+        properties = {
+          title = "Instances in the group", region = var.region, view = "timeSeries", stat = "Maximum", period = 60
+          metrics = [
+            ["AWS/AutoScaling", "GroupDesiredCapacity", "AutoScalingGroupName", local.group_name, { label = "Desired" }],
+            ["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", local.group_name, { label = "In service" }],
+            ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", local.target, "LoadBalancer", local.alb, { label = "Healthy behind the load balancer" }],
+          ]
+        }
+      },
+      {
+        type = "metric", x = 16, y = 2, width = 8, height = 6
+        properties = {
+          title = "Load balancer", region = var.region, view = "timeSeries", period = 60
+          metrics = [
+            ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", local.alb, { stat = "Sum", label = "Requests" }],
+            ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", local.alb, { stat = "Sum", label = "Errors from the load balancer" }],
+          ]
+        }
+      },
+      {
+        type = "metric", x = 0, y = 8, width = 8, height = 6
         properties = {
           title = "API requests and finished jobs", region = var.region, view = "timeSeries", stat = "Sum", period = 300
           metrics = [
@@ -111,17 +134,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         }
       },
       {
-        type = "metric", x = 16, y = 2, width = 8, height = 6
-        properties = {
-          title = "Errors and failed jobs", region = var.region, view = "timeSeries", stat = "Sum", period = 300
-          metrics = [
-            [local.namespace, "AppErrors", { label = "Logged errors" }],
-            [local.namespace, "JobsFailed", { label = "Failed jobs" }],
-          ]
-        }
-      },
-      {
-        type = "metric", x = 0, y = 8, width = 8, height = 6
+        type = "metric", x = 8, y = 8, width = 8, height = 6
         properties = {
           title = "API response time (ms)", region = var.region, view = "timeSeries", period = 300
           metrics = [
@@ -131,17 +144,27 @@ resource "aws_cloudwatch_dashboard" "main" {
         }
       },
       {
-        type = "metric", x = 8, y = 8, width = 8, height = 6
+        type = "metric", x = 16, y = 8, width = 8, height = 6
         properties = {
-          title = "EC2 network (bytes)", region = var.region, view = "timeSeries", stat = "Sum", period = 300
+          title = "Errors and failed jobs", region = var.region, view = "timeSeries", stat = "Sum", period = 300
           metrics = [
-            ["AWS/EC2", "NetworkIn", "InstanceId", local.instance_dimension.InstanceId, { label = "In" }],
-            ["AWS/EC2", "NetworkOut", "InstanceId", local.instance_dimension.InstanceId, { label = "Out" }],
+            [local.namespace, "AppErrors", { label = "Logged errors" }],
+            [local.namespace, "JobsFailed", { label = "Failed jobs" }],
           ]
         }
       },
       {
-        type = "metric", x = 16, y = 8, width = 8, height = 6
+        type = "metric", x = 0, y = 14, width = 8, height = 6
+        properties = {
+          title = "RDS database", region = var.region, view = "timeSeries", stat = "Average", period = 300
+          metrics = [
+            ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", aws_db_instance.app[0].identifier, { label = "CPU (%)" }],
+            ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.app[0].identifier, { label = "Connections", yAxis = "right" }],
+          ]
+        }
+      },
+      {
+        type = "metric", x = 8, y = 14, width = 8, height = 6
         properties = {
           title = "Idle-stop Lambda", region = var.region, view = "timeSeries", stat = "Sum", period = 900
           metrics = [
@@ -151,7 +174,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         }
       },
       {
-        type = "metric", x = 0, y = 14, width = 8, height = 6
+        type = "metric", x = 16, y = 14, width = 8, height = 6
         properties = {
           title = "S3 bucket size (bytes, daily)", region = var.region, view = "timeSeries", stat = "Average", period = 86400
           metrics = [
@@ -160,9 +183,9 @@ resource "aws_cloudwatch_dashboard" "main" {
         }
       },
       {
-        type = "log", x = 8, y = 14, width = 16, height = 6
+        type = "log", x = 0, y = 20, width = 24, height = 6
         properties = {
-          title  = "Latest errors and failed jobs"
+          title  = "Latest errors and failed jobs, from every instance"
           region = var.region
           view   = "table"
           query  = "SOURCE '${aws_cloudwatch_log_group.app.name}' | fields @timestamp, @logStream, event, message | filter level = 'ERROR' or event = 'job_failed' | sort @timestamp desc | limit 20"

@@ -50,6 +50,28 @@ the fix.
   inside a dynamic block, and near-administrator access through `NotAction`. These are the cases where a language
   model could add something, which makes question 2 worth asking.
 
+### Rerun on AWS, 19 December 2026
+
+The same benchmark was read from S3 (`raw/datasets/iac-bench/`, sha256 `b579720b8bdd`) and evaluated by the workers on
+EC2. Every scanner figure matched the local run above exactly. The result is stored in S3 at
+`results/evaluations/a5ef42b2-30bb-44ea-b80c-a66e05befb0a/results.json`, and a copy is in
+[results/results-2026-12-19.json](results/results-2026-12-19.json).
+
+![Detection results](results/detection.png)
+
+![Repair attempts](results/repair.png)
+
+To draw the charts again from any run:
+
+```
+aws s3 cp s3://<bucket>/results/evaluations/<run>/results.json results.json --region eu-north-1
+python scripts/make_charts.py results.json docs/results
+```
+
+The baseline is the best single scanner, Checkov. Combining the three tools raised recall from 87.5% to 92.5% and F1
+from 93.3% to 94.9%, at the cost of one false alarm (from KICS). The recall intervals overlap, so on 40 problems this
+is an improvement in this benchmark, not a proven one.
+
 ## Results: pipeline check with mock rules
 
 **Not an AI result.** The mock rules were written by someone who knew the controls.

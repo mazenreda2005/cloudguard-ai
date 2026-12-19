@@ -1,0 +1,73 @@
+#!/bin/bash
+# Runs once, as root, when the Auto Scaling group starts an instance. Terraform fills in the names below; the script
+# holds no secrets. Secrets are read at boot from Secrets Manager (database) and Parameter Store (the rest).
+set -euo pipefail
+exec > >(tee -a /var/log/cloudguard-setup.log) 2>&1
+REGION="${region}"
+BUCKET="${bucket}"
+DB_HOST="${db_host}"
+DB_SECRET="${db_secret_arn}"
+PARAMS="${parameter_prefix}"
+
+dnf install -y docker unzip
+
+plugins=/usr/local/lib/docker/cli-plugins
+mkdir -p "$plugins"
+install_plugin() { # name, url, sha256
+  curl -fsSL -o "$plugins/$1" "$2"
+  echo "$3  $plugins/$1" | sha256sum -c -
+  chmod 0755 "$plugins/$1"
+}
+install_plugin docker-compose \
+  https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 \
+  cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+install_plugin docker-buildx \
+  https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 \
+  903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4
+systemctl enable --now docker
+
+mkdir -p /opt/cloudguard
+cd /opt/cloudguard
+aws s3 cp "s3://$BUCKET/release/cloudguard.zip" . --region "$REGION" --only-show-errors
+unzip -oq cloudguard.zip
+
+param() { # name, default: read a parameter if it exists
+  aws ssm get-parameter --region "$REGION" --name "$PARAMS/$1" --with-decryption \
+    --query Parameter.Value --output text 2>/dev/null || printf '%s' "$2"
+}
+
+# The first instance creates the administrator password; later ones read it. It never appears in Terraform state.
+if ! admin=$(aws ssm get-parameter --region "$REGION" --name "$PARAMS/admin-password" --with-decryption \
+    --query Parameter.Value --output text 2>/dev/null); then
+  admin=$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')
+  aws ssm put-parameter --region "$REGION" --name "$PARAMS/admin-password" --type SecureString --value "$admin" \
+    >/dev/null || admin=$(aws ssm get-parameter --region "$REGION" --name "$PARAMS/admin-password" \
+    --with-decryption --query Parameter.Value --output text)
+fi
+
+# The RDS master password is managed and rotated by RDS in Secrets Manager. URL-encode it for the connection URL.
+db_password=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "$DB_SECRET" \
+  --query SecretString --output text | python3 -c 'import json,sys,urllib.parse as u; print(u.quote(json.load(sys.stdin)["password"], safe=""))')
+
+umask 077
+cat > .env <<EOF
+POSTGRES_PASSWORD=$db_password
+RDS_HOST=$DB_HOST
+BOOTSTRAP_ADMIN_EMAIL=admin@cloudguard.local
+BOOTSTRAP_ADMIN_PASSWORD=$admin
+LLM_PROVIDER=$(param llm-provider mock)
+LLM_MODEL=$(param llm-model "")
+ANTHROPIC_API_KEY=$(param anthropic-api-key "")
+APP_ENV=production
+WEB_PORT=5173
+COOKIE_SECURE=false
+REQUIRE_FOUR_EYES=true
+AWS_REGION=$REGION
+STORAGE_BACKEND=s3
+S3_BUCKET=$BUCKET
+EVALUATION_DATASET=storage
+EOF
+unset admin db_password
+
+docker compose -f docker-compose.yml -f docker-compose.aws.yml -f docker-compose.asg.yml up -d --build
+echo "cloudguard setup finished"

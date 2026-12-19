@@ -22,7 +22,7 @@ upload → validate → scan → explain → propose → safety checks → human
 | Upload, scanning, approval, verification, dashboard, reports, audit log | Working and tested with the real scanners |
 | Language model | **Not yet tested with a real model.** Mock mode, with fixed rules, drives the tests and is always labelled |
 | Amazon Bedrock, Anthropic and OpenAI-compatible providers | Written and tested with stand-in responses only |
-| AWS infrastructure | Deployed in `eu-north-1` on 19 December 2026: EC2, S3, CloudWatch, Lambda, IAM, VPC. See the [architecture diagram](docs/architecture/cloudguard-aws.png) ([draw.io source](docs/architecture/cloudguard-aws.drawio)) |
+| AWS infrastructure | First design (one EC2 instance, S3, CloudWatch, Lambda, IAM, VPC) deployed in `eu-north-1` on 19 December 2026 and tested end to end. Second design written and planned, not yet applied: private subnets in two zones, NAT gateway, internal load balancer, Auto Scaling group, RDS PostgreSQL. See the [architecture diagram](docs/architecture/cloudguard-aws.png) ([draw.io source](docs/architecture/cloudguard-aws.drawio)) |
 
 ## Start
 
@@ -44,9 +44,10 @@ workflow in 10 minutes.
 | [Demo](docs/DEMO.md) | A guided tour |
 | [Architecture](docs/ARCHITECTURE.md) | Parts, decisions, safety checks |
 | [Evaluation](docs/EVALUATION.md) | Method, results, limits |
+| [Report draft](docs/REPORT.md) | Problem, related work, design, results, cost, limits |
 | [Testing](docs/TESTING.md) | How to run the checks, and what is not covered |
 | [Threat model](docs/THREAT_MODEL.md) | Threats, controls, remaining risks |
-| [AWS deployment](docs/AWS_DEPLOYMENT.md) | Resources, cost, steps |
+| [AWS deployment](docs/AWS_DEPLOYMENT.md) | Resources, choices, cost, steps, accepted findings |
 | [Database](docs/DATABASE.md), [API](docs/API.md) | Reference |
 
 ## Folders
@@ -59,7 +60,7 @@ workflow in 10 minutes.
 | `datasets/iac-bench/` | The labelled benchmark |
 | `samples/` | Insecure example projects for the demo |
 | `infra/terraform/` | AWS resources |
-| `infra/lambda/` | The Lambda function that stops the instance when idle, with its tests |
+| `infra/lambda/` | The Lambda function that scales the group to zero and stops the database when idle, with its tests |
 | `docs/architecture/` | AWS architecture diagram (draw.io) and the script that draws it |
-
-| `scripts/` | Setup, tests, end-to-end and security checks |
+| `docs/results/` | Evaluation results from the AWS run, with charts |
+| `scripts/` | Setup, tests, end-to-end and security checks, AWS start and dashboard tunnel, charts |

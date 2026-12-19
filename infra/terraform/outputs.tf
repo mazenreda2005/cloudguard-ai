@@ -7,14 +7,20 @@ output "app_role" {
   value = aws_iam_role.app.name
 }
 
-output "instance_id" {
-  value = one(aws_instance.app[*].id)
+output "autoscaling_group" {
+  value = one(aws_autoscaling_group.app[*].name)
 }
 
-output "open_dashboard" {
-  description = "Run this, then open http://localhost:5173"
-  value = var.create_instance ? join(" ", [
-    "aws ssm start-session --region ${var.region} --target ${aws_instance.app[0].id}",
-    "--document-name AWS-StartPortForwardingSession --parameters portNumber=5173,localPortNumber=5173",
-  ]) : null
+output "load_balancer" {
+  description = "Internal address; reachable only through a Session Manager tunnel (scripts/open-dashboard.ps1)."
+  value       = one(aws_lb.app[*].dns_name)
+}
+
+output "database" {
+  description = "RDS identifier. The password is in Secrets Manager, managed by RDS."
+  value       = one(aws_db_instance.app[*].identifier)
+}
+
+output "team_group" {
+  value = aws_iam_group.team.name
 }
