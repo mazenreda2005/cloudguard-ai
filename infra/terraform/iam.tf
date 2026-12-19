@@ -38,18 +38,39 @@ data "aws_iam_policy_document" "app" {
     }
   }
 
+  # Bucket layout: raw/ (uploads and the benchmark), processed/ (fixed files), results/ (reports and metrics).
+  # The app adds uploads, processed files and results. It never deletes or overwrites the benchmark.
   statement {
-    sid       = "WriteReports"
-    actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.artifacts.arn}/cloudguard/*"]
+    sid     = "WritePipelineData"
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.artifacts.arn}/raw/projects/*",
+      "${aws_s3_bucket.artifacts.arn}/processed/*",
+      "${aws_s3_bucket.artifacts.arn}/results/*",
+    ]
   }
 
-  # The application archive that the setup script on the instance installs from.
+  # The benchmark for evaluations, and the application archive that the instance installs from.
   statement {
-    sid       = "ReadRelease"
-    actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.artifacts.arn}/release/*"]
+    sid     = "ReadDatasetAndRelease"
+    actions = ["s3:GetObject"]
+    resources = [
+      "${aws_s3_bucket.artifacts.arn}/raw/datasets/*",
+      "${aws_s3_bucket.artifacts.arn}/release/*",
+    ]
   }
+
+  statement {
+    sid       = "ListDataset"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.artifacts.arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["raw/datasets/*"]
+    }
+  }
+
 
   statement {
     sid       = "WriteLogs"

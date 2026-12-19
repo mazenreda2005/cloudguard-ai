@@ -52,7 +52,10 @@ class Settings(BaseSettings):
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_path: str = "/data/artifacts"
     s3_bucket: str | None = None
-    s3_prefix: str = "cloudguard/"
+    # Empty keeps the raw/ processed/ results/ layout at the top of the bucket.
+    s3_prefix: str = ""
+    # "storage" reads the benchmark from raw/datasets/ in the artifact store instead of the image.
+    evaluation_dataset: Literal["bundled", "storage"] = "bundled"
 
 
 @lru_cache

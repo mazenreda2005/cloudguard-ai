@@ -22,7 +22,7 @@ upload → validate → scan → explain → propose → safety checks → human
 | Upload, scanning, approval, verification, dashboard, reports, audit log | Working and tested with the real scanners |
 | Language model | **Not yet tested with a real model.** Mock mode, with fixed rules, drives the tests and is always labelled |
 | Amazon Bedrock, Anthropic and OpenAI-compatible providers | Written and tested with stand-in responses only |
-| AWS infrastructure | Terraform validated and planned. **Nothing is deployed** |
+| AWS infrastructure | Deployed in `eu-north-1` on 19 December 2026: EC2, S3, CloudWatch, Lambda, IAM, VPC. See the [architecture diagram](docs/architecture/cloudguard-aws.png) ([draw.io source](docs/architecture/cloudguard-aws.drawio)) |
 
 ## Start
 
@@ -59,4 +59,7 @@ workflow in 10 minutes.
 | `datasets/iac-bench/` | The labelled benchmark |
 | `samples/` | Insecure example projects for the demo |
 | `infra/terraform/` | AWS resources |
+| `infra/lambda/` | The Lambda function that stops the instance when idle, with its tests |
+| `docs/architecture/` | AWS architecture diagram (draw.io) and the script that draws it |
+
 | `scripts/` | Setup, tests, end-to-end and security checks |

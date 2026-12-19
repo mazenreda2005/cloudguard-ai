@@ -1,6 +1,8 @@
 """Evaluation through the job queue, token budget, failures and artifact storage."""
 
+import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import boto3
@@ -15,6 +17,7 @@ from app.ai.redaction import SecretLeakError
 from app.ai.schemas import DetectionResult
 from app.config import Settings, get_settings
 from app.db import session_scope
+from app.evaluation.dataset import default_dataset_dir, load_dataset, load_dataset_from_store
 from app.models import Job, JobStatus, LlmUsage, Role
 from app.services import jobs
 from app.storage.artifacts import LocalStore, S3Store, StorageError
@@ -38,10 +41,13 @@ def run_evaluation(client: TestClient, work: Work, monkeypatch: pytest.MonkeyPat
 
 
 def test_evaluation_with_the_mock_provider_is_labelled(
-    login: Login, work: Work, monkeypatch: pytest.MonkeyPatch
+    login: Login, work: Work, monkeypatch: pytest.MonkeyPatch, store: LocalStore
 ) -> None:
     run = run_evaluation(login(Role.ANALYST), work, monkeypatch, include_ai=True)
     assert run["status"] == "done", run["error"]
+    stored = json.loads(store.get(f"results/evaluations/{run['id']}/results.json"))
+    assert stored["results"] == run["results"]
+    assert stored["dataset"]["sha256"] == run["dataset"]["sha256"]
     assert run["is_mock"] is True
     assert run["dataset"]["units"] == 82
     assert len(run["dataset"]["sha256"]) == 64
@@ -155,9 +161,16 @@ def test_local_store(tmp_path: Any) -> None:
     store = LocalStore(str(tmp_path))
     store.put("a/b.json", b"{}", "application/json")
     assert (tmp_path / "a" / "b.json").read_bytes() == b"{}"
+    assert store.get("a/b.json") == b"{}"
+    assert list(store.keys("a/")) == ["a/b.json"]
+    assert list(store.keys("missing/")) == []
     for key in ("../x", "/x", "a/../../x", "a\\..\\x", ""):
         with pytest.raises(ValueError, match="invalid artifact key"):
             store.put(key, b"", "text/plain")
+    with pytest.raises(ValueError, match="invalid artifact prefix"):
+        list(store.keys("a"))
+    with pytest.raises(StorageError):
+        store.get("a/missing.json")
 
 
 def test_s3_store(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -167,21 +180,92 @@ def test_s3_store(monkeypatch: pytest.MonkeyPatch) -> None:
         client = boto3.client("s3", region_name="eu-north-1")
         client.create_bucket(Bucket="reports-test", CreateBucketConfiguration={"LocationConstraint": "eu-north-1"})
         store = S3Store(Settings(s3_bucket="reports-test"), client)
-        assert store.put("r/x.json", b"{}", "application/json") == "s3://reports-test/cloudguard/r/x.json"
-        stored = client.get_object(Bucket="reports-test", Key="cloudguard/r/x.json")
+        assert store.put("results/x.json", b"{}", "application/json") == "s3://reports-test/results/x.json"
+        stored = client.get_object(Bucket="reports-test", Key="results/x.json")
         assert (stored["Body"].read(), stored["ServerSideEncryption"]) == (b"{}", "AES256")
-        with pytest.raises(StorageError):
-            S3Store(Settings(s3_bucket="missing-bucket"), client).put("x", b"", "text/plain")
+        assert store.get("results/x.json") == b"{}"
+        assert list(store.keys("results/")) == ["results/x.json"]
+        prefixed = S3Store(Settings(s3_bucket="reports-test", s3_prefix="team/"), client)
+        prefixed.put("raw/y.zip", b"z", "application/zip")
+        assert list(prefixed.keys("raw/")) == ["raw/y.zip"]
+        assert client.get_object(Bucket="reports-test", Key="team/raw/y.zip")["Body"].read() == b"z"
+        missing = S3Store(Settings(s3_bucket="missing-bucket"), client)
+        for action in (
+            lambda: missing.put("x", b"", "text/plain"),
+            lambda: missing.get("x"),
+            lambda: list(missing.keys("x/")),
+        ):
+            with pytest.raises(StorageError):
+                action()
 
 
-def test_export_endpoint(login: Login, work: Work, tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_benchmark_reads_the_same_from_s3(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        monkeypatch.setenv(name, "testing")
+    bundled = load_dataset(default_dataset_dir())
+    with mock_aws():
+        client = boto3.client("s3", region_name="eu-north-1")
+        client.create_bucket(Bucket="data-test", CreateBucketConfiguration={"LocationConstraint": "eu-north-1"})
+        store = S3Store(Settings(s3_bucket="data-test"), client)
+        with pytest.raises(ValueError, match="no dataset"):
+            load_dataset_from_store(store, "iac-bench")
+        root = default_dataset_dir()
+        for path in (root / "cases").rglob("*"):
+            if path.is_file():
+                key = f"raw/datasets/iac-bench/{path.relative_to(root).as_posix()}"
+                store.put(key, path.read_bytes(), "text/plain")
+        from_s3 = load_dataset_from_store(store, "iac-bench")
+    assert from_s3 == bundled
+    assert from_s3.sha256 == bundled.sha256
+
+
+def test_evaluation_can_read_the_benchmark_from_the_store(
+    login: Login, work: Work, monkeypatch: pytest.MonkeyPatch, store: LocalStore
+) -> None:
+    monkeypatch.setattr("app.worker.get_settings", lambda: Settings(evaluation_dataset="storage"))
+    client = login(Role.ANALYST)
+    run = run_evaluation(client, work, monkeypatch, include_ai=False)
+    assert run["status"] == "failed"
+    assert "There is no dataset under raw/datasets/iac-bench/cases/" in run["error"]
+    root = default_dataset_dir()
+    for path in (root / "cases").rglob("*"):
+        if path.is_file():
+            store.put(f"raw/datasets/iac-bench/{path.relative_to(root).as_posix()}", path.read_bytes(), "text/plain")
+    run = run_evaluation(client, work, monkeypatch, include_ai=False)
+
+    assert run["status"] == "done", run["error"]
+    assert run["dataset"]["sha256"] == load_dataset(default_dataset_dir()).sha256
+
+
+def test_upload_and_export_follow_the_bucket_layout(login: Login, work: Work, store: LocalStore) -> None:
     client = login(Role.ANALYST)
     project = upload(client)
+    pid = project["project_id"]
     work()
-    monkeypatch.setattr("app.api.projects.get_store", lambda: LocalStore(str(tmp_path)))
-    result = ok(client.post(f"{API}/projects/{project['project_id']}/exports"))
+    [raw] = store.keys(f"raw/projects/{pid}/")
+    assert raw.endswith(".zip")
+    result = ok(client.post(f"{API}/projects/{pid}/exports"))
     assert result["backend"] == "local"
-    assert len(result["locations"]) == len([p for p in tmp_path.rglob("*") if p.is_file()]) == 3
+    assert [Path(p).relative_to(store._root).as_posix().split("/")[0] for p in result["locations"]] == [
+        "processed", "results", "results",
+    ]  # fmt: skip
+    assert len(list(store.keys(f"processed/projects/{pid}/"))) == 1
+    assert len(list(store.keys(f"results/projects/{pid}/"))) == 2
+
+
+def test_upload_is_refused_when_the_raw_copy_fails(
+    login: Login, monkeypatch: pytest.MonkeyPatch, store: LocalStore
+) -> None:
+    def fail(*_: object) -> str:
+        raise StorageError("The file could not be uploaded to S3.")
+
+    monkeypatch.setattr(store, "put", fail)
+    client = login(Role.ANALYST)
+    response = client.post(
+        f"{API}/projects", data={"name": "x"}, files=[("files", ("main.tf", b'resource "aws_s3_bucket" "b" {}'))]
+    )
+    assert response.status_code == 502
+    assert get(client, "/projects") == []
 
 
 def test_settings_do_not_print_secrets() -> None:

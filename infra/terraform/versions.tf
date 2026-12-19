@@ -5,6 +5,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.75"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
+
   }
   # State stays on your machine and contains no secrets. For a team, move it to an encrypted S3 backend.
 }

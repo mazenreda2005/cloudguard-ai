@@ -84,9 +84,15 @@ def create_project(
     session.add(project)
     session.flush()
     snapshot = create_snapshot(session, project, contents, SnapshotKind.ORIGINAL)
+    try:
+        # Keep the upload as it arrived, before any scan or fix. If this fails, nothing is saved.
+
+        raw = get_store().put(f"raw/projects/{project.id}/{snapshot.id}.zip", _zip(contents), "application/zip")
+    except StorageError as exc:
+        raise HTTPException(502, str(exc)) from exc
     audit.record(
         session, actor=user.email, action="project.created", entity_type="project", entity_id=project.id,
-        project_id=project.id, detail={"name": project.name, "files": len(contents)},
+        project_id=project.id, detail={"name": project.name, "files": len(contents), "stored_at": raw},
     )  # fmt: skip
     scan = queue_scan(session, snapshot, user.email)
     return ProjectCreatedOut(project_id=project.id, scan_id=scan.id)
@@ -137,14 +143,18 @@ def export(project_id: uuid.UUID, session: SessionDep, user: Analyst) -> ExportO
     project = get_or_404(session, Project, project_id)
     snapshot = _current_snapshot(session, project)
     data = reports.build(session, project)
-    prefix = f"projects/{project.id}/{utcnow():%Y%m%dT%H%M%SZ}"
-    artifacts: list[tuple[str, bytes, str]] = [("files.zip", _zip(snapshot_files(snapshot)), "application/zip")]
+    folder = f"projects/{project.id}/{utcnow():%Y%m%dT%H%M%SZ}"
+    # The fixed files are processed data; the reports are results for people.
+    artifacts: list[tuple[str, bytes, str]] = [
+        (f"processed/{folder}/files.zip", _zip(snapshot_files(snapshot)), "application/zip")
+    ]
     for kind in ("html", "json"):
         body, media_type = reports.render(data, kind)
-        artifacts.append((f"report.{kind}", body.encode(), media_type))
+        artifacts.append((f"results/{folder}/report.{kind}", body.encode(), media_type))
     try:
         store = get_store()
-        locations = [store.put(f"{prefix}/{name}", body, media_type) for name, body, media_type in artifacts]
+        locations = [store.put(key, body, media_type) for key, body, media_type in artifacts]
+
     except StorageError as exc:
         raise HTTPException(502, str(exc)) from exc
     audit.record(

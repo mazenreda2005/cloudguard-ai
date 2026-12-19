@@ -99,6 +99,10 @@ services:
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       AWS_REGION: ${AWS_REGION:-eu-north-1}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      EVALUATION_DATASET: ${EVALUATION_DATASET:-bundled}
+    volumes: ["artifacts:/data"]
     networks: [internal, edge]
     mem_limit: 1g
     depends_on:

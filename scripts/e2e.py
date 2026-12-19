@@ -3,6 +3,9 @@
     python scripts/e2e.py            # local stack, sign-in read from .env
     python scripts/e2e.py --demo     # also load the Kubernetes sample and allow a paid model
     python scripts/e2e.py --env-file other.env   # a second stack, see docs/TESTING.md
+    python scripts/e2e.py --evaluate     # also run the benchmark evaluation (about 20 minutes)
+
+With REQUIRE_FOUR_EYES=true it creates a temporary reviewer to approve the fixes, then disables it.
 
 Uses only the standard library. It never prints credentials.
 """
@@ -10,6 +13,7 @@ Uses only the standard library. It never prints credentials.
 import argparse
 import http.cookiejar
 import json
+import secrets
 import sys
 import time
 import urllib.error
@@ -88,6 +92,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
+    parser.add_argument("--evaluate", action="store_true")
     options = parser.parse_args()
     env = settings(options.env_file)
     client = Client(f"http://127.0.0.1:{env.get('WEB_PORT', '5173')}")
@@ -132,8 +137,21 @@ def main() -> None:
     check(status == 409, "a fix cannot be applied without approval")
     status, _ = client.call("POST", f"/remediations/{fixes[0]['id']}/approve", {"diff_sha256": "0" * 64})
     check(status == 409, "approval of a different diff is refused")
+    approver, reviewer_id = client, None
+    if system["require_four_eyes"]:
+        own = {"diff_sha256": fixes[0]["diff_sha256"]}
+        status, _ = client.call("POST", f"/remediations/{fixes[0]['id']}/approve", own)
+
+        check(status == 409, "people cannot approve fixes they requested")
+        # A throwaway reviewer. Its password exists only in this process and the account is disabled afterwards.
+        email, password = f"e2e-reviewer-{uuid.uuid4().hex[:8]}@cloudguard.local", secrets.token_urlsafe(24)
+        reviewer_id = client.ok("POST", "/users", {"email": email, "password": password, "role": "reviewer"})["id"]
+        approver = Client(client.base)
+        approver.ok("POST", "/auth/login", {"email": email, "password": password})
     for fix in fixes:
-        client.ok("POST", f"/remediations/{fix['id']}/approve", {"diff_sha256": fix["diff_sha256"]})
+        approver.ok("POST", f"/remediations/{fix['id']}/approve", {"diff_sha256": fix["diff_sha256"]})
+    if reviewer_id:
+        client.ok("PATCH", f"/users/{reviewer_id}", {"is_active": False})
     applied = client.ok(
         "POST", f"/projects/{project['project_id']}/apply", {"remediation_ids": [f["id"] for f in fixes]}
     )
@@ -151,9 +169,23 @@ def main() -> None:
     report = client.ok("GET", f"/projects/{project['project_id']}/report?format=json")
     check(bool(report), "the report can be exported")
     check(client.ok("GET", "/audit/verify")["ok"], "the audit log is intact")
+    export = client.ok("POST", f"/projects/{project['project_id']}/exports")
+    print(f"        exported to {export['backend']}: {', '.join(export['locations'])}")
+    if options.evaluate:
+        run = client.ok("POST", "/evaluations", {"include_ai": True})
+        run = client.wait(f"/evaluations/{run['id']}", 3600)
+        check(run["status"] == "done", f"the evaluation finished ({run['error'] or 'no error'})")
+        detectors = run["results"]["detectors"]
+        for name, metrics in detectors.items():
+            print(f"        {name}: found {metrics['tp']}, false alarms {metrics['fp']}, missed {metrics['fn']}")
+        repair = run["results"]["repair"]
+        print(f"        mock repair: {repair['verified']} verified of {repair['attempted']} attempted")
+
+        print(f"        dataset sha256 {run['dataset']['sha256'][:12]}, provider {run['provider'] or 'none'}")
     if options.demo:
         client.upload("Orders service", ROOT / "samples" / "orders-k8s")
         print("        the Kubernetes sample is being scanned")
+
     print("All end-to-end checks passed.")
 
 

@@ -1,6 +1,7 @@
 """Load the labelled benchmark."""
 
 import hashlib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,6 +9,9 @@ import yaml
 
 from app.iac.blocks import BlockIndex
 from app.scanners.controls import get_catalogue
+from app.storage.artifacts import ArtifactStore
+
+DATASET_PREFIX = "raw/datasets/"
 
 
 @dataclass(frozen=True)
@@ -51,30 +55,53 @@ def default_dataset_dir() -> Path:
 
 
 def load_dataset(directory: Path) -> Dataset:
-    """Load and validate every case. A bad label is an error, not a skipped row."""
+    """Load the benchmark from a folder (the copy bundled in the image)."""
+    files = {
+        path.relative_to(directory).as_posix(): path.read_text(encoding="utf-8")
+        for path in sorted((directory / "cases").rglob("*"))
+        if path.is_file()
+    }
+    return parse_dataset(directory.name, files)
+
+
+def load_dataset_from_store(store: ArtifactStore, name: str) -> Dataset:
+    """Load the benchmark straight from the artifact store (S3 on AWS), without a local copy."""
+    prefix = f"{DATASET_PREFIX}{name}/"
+    files = {key.removeprefix(prefix): store.get(key).decode("utf-8") for key in store.keys(f"{prefix}cases/")}
+    if not files:
+        raise ValueError(f"There is no dataset under {prefix}cases/ in the {store.name} store.")
+    return parse_dataset(name, files)
+
+
+def parse_dataset(name: str, files: Mapping[str, str]) -> Dataset:
+    """Validate every case. Keys are paths like cases/<case>/main.tf. A bad label is an error, not a skipped row."""
     digest = hashlib.sha256()
     cases: list[Case] = []
     known = get_catalogue().controls
-    for folder in sorted(p for p in (directory / "cases").iterdir() if p.is_dir()):
-        raw = (folder / "labels.yaml").read_text(encoding="utf-8")
-        files = {
-            p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8")
-            for p in sorted(folder.rglob("*"))
-            if p.is_file() and p.name != "labels.yaml"
-        }
-        digest.update(repr((folder.name, raw, sorted(files.items()))).encode())
+    folders: dict[str, dict[str, str]] = {}
+    for path, text in files.items():
+        parts = path.split("/", 2)
+        if len(parts) != 3 or parts[0] != "cases":
+            raise ValueError(f"unexpected dataset file {path}")
+        folders.setdefault(parts[1], {})[parts[2]] = text
+    for case_id in sorted(folders):
+        case_files = folders[case_id]
+        if "labels.yaml" not in case_files:
+            raise ValueError(f"{case_id}: labels.yaml is missing")
+        raw = case_files.pop("labels.yaml")
+        digest.update(repr((case_id, raw, sorted(case_files.items()))).encode())
         labels = yaml.safe_load(raw)
-        resources = {address for _, address in BlockIndex(files).resources()}
+        resources = {address for _, address in BlockIndex(case_files).resources()}
         units: list[Unit] = []
         for entry in labels["labels"]:
             if entry["resource"] not in resources:
-                raise ValueError(f"{folder.name}: no resource {entry['resource']}")
+                raise ValueError(f"{case_id}: no resource {entry['resource']}")
             for vulnerable, key in ((True, "vulnerable"), (False, "secure")):
                 for control_id in entry.get(key, []):
                     if control_id not in known:
-                        raise ValueError(f"{folder.name}: unknown control {control_id}")
-                    units.append(Unit(folder.name, entry["resource"], control_id, vulnerable))
+                        raise ValueError(f"{case_id}: unknown control {control_id}")
+                    units.append(Unit(case_id, entry["resource"], control_id, vulnerable))
         if len({(u.resource, u.control_id) for u in units}) != len(units):
-            raise ValueError(f"{folder.name}: a resource and control are labelled twice")
-        cases.append(Case(folder.name, labels["title"], files, tuple(units)))
-    return Dataset(directory.name, digest.hexdigest(), tuple(cases))
+            raise ValueError(f"{case_id}: a resource and control are labelled twice")
+        cases.append(Case(case_id, labels["title"], dict(sorted(case_files.items())), tuple(units)))
+    return Dataset(name, digest.hexdigest(), tuple(cases))

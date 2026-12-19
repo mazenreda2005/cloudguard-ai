@@ -8,6 +8,7 @@ does not contain the AI dependencies.
 """
 
 import argparse
+import json
 import logging
 import signal
 import threading
@@ -154,8 +155,9 @@ def handle_ai_review(payload: Payload) -> None:
 
 def handle_evaluate(payload: Payload) -> None:
     from app.ai.gateway import get_provider
-    from app.evaluation.dataset import default_dataset_dir, load_dataset
-    from app.evaluation.runner import remote_scan, run_evaluation
+    from app.evaluation.dataset import default_dataset_dir, load_dataset, load_dataset_from_store
+    from app.evaluation.runner import EvaluationError, remote_scan, run_evaluation
+    from app.storage.artifacts import StorageError, get_store
 
     run_id = uuid.UUID(payload["evaluation_id"])
 
@@ -163,7 +165,14 @@ def handle_evaluate(payload: Payload) -> None:
         with session_scope() as session:
             session.get_one(EvaluationRun, run_id).progress = {"stage": stage, "done": done, "total": total}
 
-    dataset = load_dataset(default_dataset_dir())
+    try:
+        if get_settings().evaluation_dataset == "storage":
+            dataset = load_dataset_from_store(get_store(), "iac-bench")
+        else:
+            dataset = load_dataset(default_dataset_dir())
+    except (ValueError, StorageError) as exc:
+        raise EvaluationError(f"The benchmark could not be loaded. {exc}") from exc
+
     units = dataset.units
     with session_scope() as session:
         run = session.get_one(EvaluationRun, run_id)
@@ -178,6 +187,17 @@ def handle_evaluate(payload: Payload) -> None:
         }
     provider = get_provider() if include_ai else None
     results = run_evaluation(dataset, remote_scan, provider, _retriever() if provider else None, progress)
+    with session_scope() as session:
+        run = session.get_one(EvaluationRun, run_id)
+        record = {"id": str(run_id), "provider": run.provider, "dataset": run.dataset, "results": results}
+    try:
+        # The database keeps the results either way; a failed copy is logged, not fatal.
+        location = get_store().put(
+            f"results/evaluations/{run_id}/results.json", json.dumps(record, indent=2).encode(), "application/json"
+        )
+        logger.info("Evaluation stored", extra={"event": "evaluation_stored", "path": location})
+    except StorageError:
+        logger.exception("Evaluation results not stored", extra={"event": "evaluation_store_failed"})
     with session_scope() as session:
         run = session.get_one(EvaluationRun, run_id)
         run.results, run.status, run.finished_at = results, JobStatus.DONE, utcnow()

@@ -18,3 +18,5 @@ dist/
 *.tfplan
 /data/
 /reports/
+terraform.tfvars
+infra/terraform/.build/

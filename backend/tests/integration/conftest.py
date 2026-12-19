@@ -16,6 +16,7 @@ from app.db import get_engine, get_session_factory, session_scope
 from app.models import Role, Severity
 from app.scanners.base import RawFinding
 from app.services import accounts, jobs
+from app.storage.artifacts import LocalStore
 
 PASSWORD = "correct-horse-battery"
 HEADERS = {"X-Requested-With": "cloudguard"}
@@ -79,6 +80,15 @@ class FakeEmbedder:
 
     def query(self, text: str) -> list[float]:
         return [float(sum(map(ord, text[i::384])) % 97 + 1) for i in range(384)]
+
+
+@pytest.fixture(autouse=True)
+def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> LocalStore:
+    """Uploads, exports and evaluation results go to a fresh folder in every test."""
+    local = LocalStore(str(tmp_path / "artifacts"))
+    for target in ("app.storage.artifacts.get_store", "app.api.projects.get_store"):
+        monkeypatch.setattr(target, lambda: local)
+    return local
 
 
 @pytest.fixture
