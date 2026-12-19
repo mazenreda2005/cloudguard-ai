@@ -98,19 +98,19 @@ Design decisions are in [ARCHITECTURE.md](ARCHITECTURE.md) and threats and contr
 ![CloudGuard on AWS](architecture/cloudguard-aws.png)
 
 The first design ran on one EC2 instance. It was deployed and tested end to end on 19 December 2026. The second design
-(shown above, written in Terraform, planned but **not yet applied**) adds high availability and a private network. The
+(shown above) adds high availability and a private network; it was applied and tested the same day. The
 details, costs and steps are in [AWS_DEPLOYMENT.md](AWS_DEPLOYMENT.md).
 
 | Requirement | How it is met | State |
 |---|---|---|
-| Compute | EC2 `t3.medium` from a launch template, in an Auto Scaling group (1 to 3) | First design deployed; group planned |
-| Scaling and availability | Target tracking at 60% CPU, internal Application Load Balancer, two Availability Zones | Planned |
-| Network | VPC with a public subnet for the NAT gateway only and two private subnets; no inbound access from the internet; S3 gateway endpoint | Planned (first design used one public subnet with no inbound rules) |
+| Compute | EC2 `t3.medium` from a launch template, in an Auto Scaling group (1 to 3) | Deployed |
+| Scaling and availability | Target tracking at 60% CPU, internal Application Load Balancer, two Availability Zones | Deployed; scale-out and scale-in observed |
+| Network | VPC with a public subnet for the NAT gateway only and two private subnets; no inbound access from the internet; S3 gateway endpoint | Deployed |
 | Storage | S3 bucket with `raw/`, `processed/`, `results/` and `release/`, Block Public Access, versioning, encryption, TLS only | Deployed, with objects from the test runs |
-| Database | RDS PostgreSQL 17, encrypted, private, password managed by Secrets Manager | Planned |
-| IAM | Instance role and Lambda role with least privilege; one IAM user per team member in group `cloudguard-team`, without keys | Roles deployed; users planned |
-| Monitoring | CloudWatch log group for all containers, 5 metric filters, dashboard, 4 alarms | Deployed (single-instance version) |
-| Serverless | Lambda, run by EventBridge every 15 minutes, scales the group to zero and stops RDS after 60 idle minutes | Deployed (single-instance version), 15 unit tests |
+| Database | RDS PostgreSQL 17, encrypted, private, password managed by Secrets Manager | Deployed |
+| IAM | Instance role and Lambda role with least privilege; one IAM user per team member in group `cloudguard-team`, without keys | Deployed (3 users) |
+| Monitoring | CloudWatch log group for all containers, 5 metric filters, dashboard, 4 alarms | Deployed |
+| Serverless | Lambda, run by EventBridge every 15 minutes, scales the group to zero and stops RDS after 60 idle minutes | Deployed and observed; 15 unit tests |
 | Infrastructure as code | Terraform, `infra/terraform`; nothing applies it automatically | Deployed |
 | Source control | Private GitHub repository | Done |
 
@@ -167,8 +167,13 @@ repeated three times, and compared with the scanner-only baseline.
 - End to end on the first deployment: upload, scan, AI proposal (mock), approval by two people, verification and
   export all passed; 5 fixes verified, 0 regressions; the scan worker could not reach the instance metadata service.
 - Backend: ruff, mypy and 173 tests passed (4 skipped); Lambda: 15 tests passed.
-- **To complete after applying the second design:** end-to-end test through the load balancer, and a scale-out during
-  an evaluation (Auto Scaling activity and the dashboard as evidence).
+- End to end on the second design, through the internal load balancer with data in RDS: all checks passed (5 fixes
+  verified, 0 regressions); the scan worker could reach neither the metadata service nor the internet.
+- The evaluation repeated on the second design (run `8c485644`) gave exactly the same numbers.
+- Scaling, from the Auto Scaling activity history (UTC): at 12:48 the CPU alarm raised the group from 1 to 2 instances
+  during the evaluation; at 13:31 it scaled back to 1; at 14:28 the idle-stop Lambda scaled it to 0 and stopped RDS.
+- Found by this test: scale-in removed the instance the test client ran on, and one evaluation was reported as
+  interrupted. The run was marked failed instead of hanging, but busy instances should be protected from scale-in.
 
 ## 7. Cost
 
@@ -184,7 +189,8 @@ scaled to zero, because the NAT gateway and the load balancer keep running. It s
 - Scanners judge the fixes. A fix can satisfy every scanner and still break the system or miss the real risk; the
   project does not run `terraform plan` on fixed files, which [5] shows is a useful extra check.
 - One NAT gateway and a single-AZ database: a failure of one zone stops outbound access and the database.
-- Images are built on each instance instead of pulled from a container registry, so scale-out takes about 20 minutes.
+- Images are built on each instance instead of pulled from a container registry, so scale-out is slower.
+- Scale-in can stop a job in progress; the job is marked failed and must be started again.
 
 ## 9. Conclusion and future work
 

@@ -1,0 +1,2731 @@
+{
+  "id": "8c485644-b4a0-4035-a6ff-4cfedf60915e",
+  "provider": "mock",
+  "dataset": {
+    "name": "iac-bench",
+    "cases": 24,
+    "units": 82,
+    "secure": 42,
+    "sha256": "b579720b8bddaffdaac80b465904972380393704a7b5a00583e457a0c65ecdc3",
+    "vulnerable": 40
+  },
+  "results": {
+    "detectors": {
+      "checkov": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 5,
+        "tn": 42,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333,
+        "false_positive_rate": 0.0,
+        "precision_ci": [
+          0.9010957324106112,
+          1.0
+        ],
+        "recall_ci": [
+          0.7388757932976185,
+          0.9454058022645871
+        ],
+        "false_positive_rate_ci": [
+          0.0,
+          0.08380161250916197
+        ],
+        "outside_labels": 27
+      },
+      "kics": {
+        "tp": 32,
+        "fp": 1,
+        "fn": 8,
+        "tn": 41,
+        "precision": 0.9696969696969697,
+        "recall": 0.8,
+        "f1": 0.8767123287671232,
+        "false_positive_rate": 0.023809523809523808,
+        "precision_ci": [
+          0.8468093832683193,
+          0.9946307279103483
+        ],
+        "recall_ci": [
+          0.6524239261814334,
+          0.8950013502683313
+        ],
+        "false_positive_rate_ci": [
+          0.004215295499100293,
+          0.12321481165248255
+        ],
+        "outside_labels": 19
+      },
+      "trivy": {
+        "tp": 29,
+        "fp": 0,
+        "fn": 11,
+        "tn": 42,
+        "precision": 1.0,
+        "recall": 0.725,
+        "f1": 0.8405797101449275,
+        "false_positive_rate": 0.0,
+        "precision_ci": [
+          0.8830264055344442,
+          1.0
+        ],
+        "recall_ci": [
+          0.5716474916687543,
+          0.8389214656685691
+        ],
+        "false_positive_rate_ci": [
+          0.0,
+          0.08380161250916197
+        ],
+        "outside_labels": 28
+      },
+      "scanners": {
+        "tp": 37,
+        "fp": 1,
+        "fn": 3,
+        "tn": 41,
+        "precision": 0.9736842105263158,
+        "recall": 0.925,
+        "f1": 0.9487179487179487,
+        "false_positive_rate": 0.023809523809523808,
+        "precision_ci": [
+          0.8650482156319973,
+          0.9953395324464698
+        ],
+        "recall_ci": [
+          0.8013546984090248,
+          0.9741644432281419
+        ],
+        "false_positive_rate_ci": [
+          0.004215295499100293,
+          0.12321481165248255
+        ],
+        "outside_labels": 32
+      },
+      "ai": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 39,
+        "tn": 41,
+        "precision": 0.5,
+        "recall": 0.025,
+        "f1": 0.047619047619047616,
+        "false_positive_rate": 0.023809523809523808,
+        "precision_ci": [
+          0.09452865480086611,
+          0.905471345199134
+        ],
+        "recall_ci": [
+          0.004426717407794919,
+          0.1288165948800778
+        ],
+        "false_positive_rate_ci": [
+          0.004215295499100293,
+          0.12321481165248255
+        ],
+        "outside_labels": 0
+      },
+      "scanners_and_ai": {
+        "tp": 37,
+        "fp": 1,
+        "fn": 3,
+        "tn": 41,
+        "precision": 0.9736842105263158,
+        "recall": 0.925,
+        "f1": 0.9487179487179487,
+        "false_positive_rate": 0.023809523809523808,
+        "precision_ci": [
+          0.8650482156319973,
+          0.9953395324464698
+        ],
+        "recall_ci": [
+          0.8013546984090248,
+          0.9741644432281419
+        ],
+        "false_positive_rate_ci": [
+          0.004215295499100293,
+          0.12321481165248255
+        ],
+        "outside_labels": 32
+      }
+    },
+    "by_control": [
+      {
+        "control": "cloudtrail.log_validation",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "cloudtrail.multi_region",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "cloudwatch.retention",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "dynamodb.pitr",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "ebs.encryption",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "ec2.imdsv2",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "ecr.immutable_tags",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "ecr.scan_on_push",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "efs.encryption",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "eks.public_endpoint",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "elb.https",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "iam.admin_policy",
+        "units": 4,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "iam.public_trust",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "k8s.host_namespaces",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "k8s.host_path",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "k8s.image_tag",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "k8s.privilege_escalation",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "k8s.privileged",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "k8s.read_only_root",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "k8s.resource_limits",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "k8s.run_as_non_root",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "kms.rotation",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "network.open_ingress",
+        "units": 6,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 3,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "rds.backup",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "rds.encryption",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "rds.public_access",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "s3.public_access_block",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "s3.public_acl",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "s3.public_policy",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "s3.versioning",
+        "units": 3,
+        "detectors": {
+          "checkov": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      },
+      {
+        "control": "secrets.hardcoded",
+        "units": 4,
+        "detectors": {
+          "checkov": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "kics": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "trivy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 2
+          },
+          "scanners": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 2
+          },
+          "scanners_and_ai": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2
+          }
+        }
+      },
+      {
+        "control": "sns.encryption",
+        "units": 2,
+        "detectors": {
+          "checkov": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "kics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "trivy": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "scanners": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "ai": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1
+          },
+          "scanners_and_ai": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          }
+        }
+      }
+    ],
+    "units": [
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.privileged",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.host_namespaces",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.host_path",
+        "vulnerable": true,
+        "reported_by": [
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.image_tag",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.run_as_non_root",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.resource_limits",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s01-privileged",
+        "resource": "Deployment.agent",
+        "control": "k8s.read_only_root",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.privileged",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.host_namespaces",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.host_path",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.image_tag",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.run_as_non_root",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.resource_limits",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.read_only_root",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s02-hardened",
+        "resource": "Deployment.api",
+        "control": "k8s.privilege_escalation",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.host_namespaces",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.privilege_escalation",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.privileged",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.host_path",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.image_tag",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.run_as_non_root",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.resource_limits",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "k8s03-mixed",
+        "resource": "Pod.batch",
+        "control": "k8s.read_only_root",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf01-s3-public",
+        "resource": "aws_s3_bucket.media",
+        "control": "s3.public_access_block",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf01-s3-public",
+        "resource": "aws_s3_bucket.media",
+        "control": "s3.public_acl",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf01-s3-public",
+        "resource": "aws_s3_bucket.media",
+        "control": "s3.versioning",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf02-s3-secure",
+        "resource": "aws_s3_bucket.records",
+        "control": "s3.public_access_block",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf02-s3-secure",
+        "resource": "aws_s3_bucket.records",
+        "control": "s3.public_acl",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf02-s3-secure",
+        "resource": "aws_s3_bucket.records",
+        "control": "s3.versioning",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf03-s3-partial-block",
+        "resource": "aws_s3_bucket.logs",
+        "control": "s3.public_access_block",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf03-s3-partial-block",
+        "resource": "aws_s3_bucket.logs",
+        "control": "s3.versioning",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf03-s3-partial-block",
+        "resource": "aws_s3_bucket.logs",
+        "control": "s3.public_acl",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf04-sg-ssh",
+        "resource": "aws_security_group.bastion",
+        "control": "network.open_ingress",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "ai",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf04-sg-ssh",
+        "resource": "aws_security_group.web",
+        "control": "network.open_ingress",
+        "vulnerable": false,
+        "reported_by": [
+          "kics",
+          "scanners",
+          "ai",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf05-sg-variable",
+        "resource": "aws_security_group.db",
+        "control": "network.open_ingress",
+        "vulnerable": true,
+        "reported_by": [
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf06-sg-split-cidr",
+        "resource": "aws_security_group.admin",
+        "control": "network.open_ingress",
+        "vulnerable": true,
+        "reported_by": []
+      },
+      {
+        "case": "tf06-sg-split-cidr",
+        "resource": "aws_security_group.internal",
+        "control": "network.open_ingress",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf07-sg-dynamic-ipv6",
+        "resource": "aws_security_group.tools",
+        "control": "network.open_ingress",
+        "vulnerable": true,
+        "reported_by": []
+      },
+      {
+        "case": "tf08-rds-weak",
+        "resource": "aws_db_instance.orders",
+        "control": "rds.public_access",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf08-rds-weak",
+        "resource": "aws_db_instance.orders",
+        "control": "rds.encryption",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf08-rds-weak",
+        "resource": "aws_db_instance.orders",
+        "control": "rds.backup",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf08-rds-weak",
+        "resource": "aws_db_instance.orders",
+        "control": "secrets.hardcoded",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf09-rds-secure",
+        "resource": "aws_db_instance.billing",
+        "control": "rds.public_access",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf09-rds-secure",
+        "resource": "aws_db_instance.billing",
+        "control": "rds.encryption",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf09-rds-secure",
+        "resource": "aws_db_instance.billing",
+        "control": "rds.backup",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf09-rds-secure",
+        "resource": "aws_db_instance.billing",
+        "control": "secrets.hardcoded",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf10-ec2-ebs",
+        "resource": "aws_instance.worker",
+        "control": "ec2.imdsv2",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf10-ec2-ebs",
+        "resource": "aws_ebs_volume.scratch",
+        "control": "ebs.encryption",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf10-ec2-ebs",
+        "resource": "aws_instance.hardened",
+        "control": "ec2.imdsv2",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf10-ec2-ebs",
+        "resource": "aws_ebs_volume.archive",
+        "control": "ebs.encryption",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf11-iam-admin",
+        "resource": "aws_iam_policy.deploy",
+        "control": "iam.admin_policy",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf11-iam-admin",
+        "resource": "aws_iam_policy.guardrail",
+        "control": "iam.admin_policy",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf12-iam-notaction",
+        "resource": "aws_iam_policy.operators",
+        "control": "iam.admin_policy",
+        "vulnerable": true,
+        "reported_by": []
+      },
+      {
+        "case": "tf12-iam-notaction",
+        "resource": "aws_iam_policy.reader",
+        "control": "iam.admin_policy",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf13-iam-trust",
+        "resource": "aws_iam_role.partner",
+        "control": "iam.public_trust",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf13-iam-trust",
+        "resource": "aws_iam_role.lambda",
+        "control": "iam.public_trust",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf14-kms",
+        "resource": "aws_kms_key.app",
+        "control": "kms.rotation",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf14-kms",
+        "resource": "aws_kms_key.data",
+        "control": "kms.rotation",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf15-cloudtrail",
+        "resource": "aws_cloudtrail.single",
+        "control": "cloudtrail.multi_region",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf15-cloudtrail",
+        "resource": "aws_cloudtrail.single",
+        "control": "cloudtrail.log_validation",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf15-cloudtrail",
+        "resource": "aws_cloudtrail.organization",
+        "control": "cloudtrail.multi_region",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf15-cloudtrail",
+        "resource": "aws_cloudtrail.organization",
+        "control": "cloudtrail.log_validation",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf16-lb",
+        "resource": "aws_lb_listener.plain",
+        "control": "elb.https",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf16-lb",
+        "resource": "aws_lb_listener.redirect",
+        "control": "elb.https",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf17-messaging",
+        "resource": "aws_sns_topic.alerts",
+        "control": "sns.encryption",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf17-messaging",
+        "resource": "aws_sns_topic.payments",
+        "control": "sns.encryption",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf17-messaging",
+        "resource": "aws_dynamodb_table.sessions",
+        "control": "dynamodb.pitr",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf17-messaging",
+        "resource": "aws_dynamodb_table.ledger",
+        "control": "dynamodb.pitr",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_ecr_repository.api",
+        "control": "ecr.scan_on_push",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_ecr_repository.api",
+        "control": "ecr.immutable_tags",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_ecr_repository.worker",
+        "control": "ecr.scan_on_push",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_ecr_repository.worker",
+        "control": "ecr.immutable_tags",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_eks_cluster.main",
+        "control": "eks.public_endpoint",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf18-containers",
+        "resource": "aws_eks_cluster.private",
+        "control": "eks.public_endpoint",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf19-storage-logs",
+        "resource": "aws_efs_file_system.shared",
+        "control": "efs.encryption",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "trivy",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf19-storage-logs",
+        "resource": "aws_efs_file_system.vault",
+        "control": "efs.encryption",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf19-storage-logs",
+        "resource": "aws_cloudwatch_log_group.app",
+        "control": "cloudwatch.retention",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf19-storage-logs",
+        "resource": "aws_cloudwatch_log_group.audit",
+        "control": "cloudwatch.retention",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf20-lambda-secret",
+        "resource": "aws_lambda_function.notify",
+        "control": "secrets.hardcoded",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf20-lambda-secret",
+        "resource": "aws_lambda_function.charge",
+        "control": "secrets.hardcoded",
+        "vulnerable": false,
+        "reported_by": []
+      },
+      {
+        "case": "tf21-s3-policy",
+        "resource": "aws_s3_bucket.site",
+        "control": "s3.public_policy",
+        "vulnerable": true,
+        "reported_by": [
+          "checkov",
+          "kics",
+          "scanners",
+          "scanners_and_ai"
+        ]
+      },
+      {
+        "case": "tf21-s3-policy",
+        "resource": "aws_s3_bucket.shared",
+        "control": "s3.public_policy",
+        "vulnerable": false,
+        "reported_by": []
+      }
+    ],
+    "repair": {
+      "attempted": 37,
+      "declined": 17,
+      "errored": 0,
+      "blocked": 0,
+      "applied": 20,
+      "verified": 18,
+      "regressed": 2,
+      "verified_repair_rate": 0.4864864864864865,
+      "verified_repair_rate_ci": [
+        0.33446153327211037,
+        0.6410536277401908
+      ],
+      "security_regression_rate": 0.1,
+      "security_regression_rate_ci": [
+        0.027865893984153196,
+        0.30103820641179335
+      ],
+      "not_verifiable": 3,
+      "rows": [
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.privileged",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.privileged."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.host_namespaces",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.host_namespaces."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.host_path",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.host_path."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.image_tag",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.image_tag."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.run_as_non_root",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.run_as_non_root."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.resource_limits",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.resource_limits."
+        },
+        {
+          "case": "k8s01-privileged",
+          "resource": "Deployment.agent",
+          "control": "k8s.read_only_root",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.read_only_root."
+        },
+        {
+          "case": "k8s03-mixed",
+          "resource": "Pod.batch",
+          "control": "k8s.host_namespaces",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.host_namespaces."
+        },
+        {
+          "case": "k8s03-mixed",
+          "resource": "Pod.batch",
+          "control": "k8s.privilege_escalation",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: k8s.privilege_escalation."
+        },
+        {
+          "case": "tf01-s3-public",
+          "resource": "aws_s3_bucket.media",
+          "control": "s3.public_access_block",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,13 @@\n resource \"aws_s3_bucket\" \"media\" {\n   bucket = \"example-media-bucket\"\n+}\n+\n+resource \"aws_s3_bucket_public_access_block\" \"media\" {\n+  bucket = aws_s3_bucket.media.id\n+  block_public_acls       = true\n+  block_public_policy     = true\n+  ignore_public_acls      = true\n+  restrict_public_buckets = true\n }\n \n resource \"aws_s3_bucket_ownership_controls\" \"media\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "regressed",
+          "detail": "S3 Bucket Public ACL Overridden By Public Access Block"
+        },
+        {
+          "case": "tf01-s3-public",
+          "resource": "aws_s3_bucket.media",
+          "control": "s3.public_acl",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -12,5 +12,5 @@\n resource \"aws_s3_bucket_acl\" \"media\" {\n   depends_on = [aws_s3_bucket_ownership_controls.media]\n   bucket     = aws_s3_bucket.media.id\n-  acl        = \"public-read\"\n+  acl        = \"private\"\n }\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf01-s3-public",
+          "resource": "aws_s3_bucket.media",
+          "control": "s3.versioning",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,12 @@\n resource \"aws_s3_bucket\" \"media\" {\n   bucket = \"example-media-bucket\"\n+}\n+\n+resource \"aws_s3_bucket_versioning\" \"media\" {\n+  bucket = aws_s3_bucket.media.id\n+  versioning_configuration {\n+    status = \"Enabled\"\n+  }\n }\n \n resource \"aws_s3_bucket_ownership_controls\" \"media\" {\n",
+          "target_fixed": true,
+          "new_minor": [
+            "S3 Bucket Without Enabled MFA Delete"
+          ],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf03-s3-partial-block",
+          "resource": "aws_s3_bucket.logs",
+          "control": "s3.public_access_block",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -7,11 +7,11 @@\n }\n \n resource \"aws_s3_bucket_public_access_block\" \"logs\" {\n-  bucket                  = aws_s3_bucket.logs.id\n+  bucket = aws_s3_bucket.logs.id\n   block_public_acls       = true\n+  block_public_policy     = true\n   ignore_public_acls      = true\n-  block_public_policy     = !local.allow_public_policy\n-  restrict_public_buckets = false\n+  restrict_public_buckets = true\n }\n \n resource \"aws_s3_bucket_versioning\" \"logs\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf03-s3-partial-block",
+          "resource": "aws_s3_bucket.logs",
+          "control": "s3.versioning",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -17,6 +17,6 @@\n resource \"aws_s3_bucket_versioning\" \"logs\" {\n   bucket = aws_s3_bucket.logs.id\n   versioning_configuration {\n-    status = \"Suspended\"\n+    status = \"Enabled\"\n   }\n }\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf04-sg-ssh",
+          "resource": "aws_security_group.bastion",
+          "control": "network.open_ingress",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -7,7 +7,7 @@\n     from_port   = 22\n     to_port     = 22\n     protocol    = \"tcp\"\n-    cidr_blocks = [\"0.0.0.0/0\"]\n+    cidr_blocks = [\"10.0.0.0/8\"]\n   }\n }\n \n",
+          "target_fixed": true,
+          "new_minor": [
+            "Sensitive Port Is Exposed To Wide Private Network"
+          ],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf05-sg-variable",
+          "resource": "aws_security_group.db",
+          "control": "network.open_ingress",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: network.open_ingress."
+        },
+        {
+          "case": "tf08-rds-weak",
+          "resource": "aws_db_instance.orders",
+          "control": "rds.public_access",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -5,7 +5,7 @@\n   allocated_storage       = 20\n   username                = \"orders\"\n   password                = \"Winter-Orders-2024\"\n-  publicly_accessible     = true\n+  publicly_accessible     = false\n   storage_encrypted       = false\n   backup_retention_period = 0\n   skip_final_snapshot     = true\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf08-rds-weak",
+          "resource": "aws_db_instance.orders",
+          "control": "rds.encryption",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -6,7 +6,7 @@\n   username                = \"orders\"\n   password                = \"Winter-Orders-2024\"\n   publicly_accessible     = true\n-  storage_encrypted       = false\n+  storage_encrypted       = true\n   backup_retention_period = 0\n   skip_final_snapshot     = true\n }\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf08-rds-weak",
+          "resource": "aws_db_instance.orders",
+          "control": "rds.backup",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -7,6 +7,6 @@\n   password                = \"Winter-Orders-2024\"\n   publicly_accessible     = true\n   storage_encrypted       = false\n-  backup_retention_period = 0\n+  backup_retention_period = 7\n   skip_final_snapshot     = true\n }\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf08-rds-weak",
+          "resource": "aws_db_instance.orders",
+          "control": "secrets.hardcoded",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: secrets.hardcoded."
+        },
+        {
+          "case": "tf10-ec2-ebs",
+          "resource": "aws_instance.worker",
+          "control": "ec2.imdsv2",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,6 +1,10 @@\n resource \"aws_instance\" \"worker\" {\n   ami           = \"ami-0abcdef1234567890\"\n   instance_type = \"t3.micro\"\n+\n+  metadata_options {\n+    http_tokens = \"required\"\n+  }\n }\n \n resource \"aws_ebs_volume\" \"scratch\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf10-ec2-ebs",
+          "resource": "aws_ebs_volume.scratch",
+          "control": "ebs.encryption",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -6,6 +6,7 @@\n resource \"aws_ebs_volume\" \"scratch\" {\n   availability_zone = \"eu-north-1a\"\n   size              = 40\n+  encrypted = true\n }\n \n resource \"aws_instance\" \"hardened\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf11-iam-admin",
+          "resource": "aws_iam_policy.deploy",
+          "control": "iam.admin_policy",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: iam.admin_policy."
+        },
+        {
+          "case": "tf13-iam-trust",
+          "resource": "aws_iam_role.partner",
+          "control": "iam.public_trust",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: iam.public_trust."
+        },
+        {
+          "case": "tf14-kms",
+          "resource": "aws_kms_key.app",
+          "control": "kms.rotation",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,6 +1,7 @@\n resource \"aws_kms_key\" \"app\" {\n   description             = \"Application key\"\n   deletion_window_in_days = 30\n+  enable_key_rotation = true\n }\n \n resource \"aws_kms_key\" \"data\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf15-cloudtrail",
+          "resource": "aws_cloudtrail.single",
+          "control": "cloudtrail.multi_region",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,6 +1,7 @@\n resource \"aws_cloudtrail\" \"single\" {\n   name           = \"single\"\n   s3_bucket_name = \"example-trail-bucket\"\n+  is_multi_region_trail = true\n }\n \n resource \"aws_cloudtrail\" \"organization\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf15-cloudtrail",
+          "resource": "aws_cloudtrail.single",
+          "control": "cloudtrail.log_validation",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,6 +1,7 @@\n resource \"aws_cloudtrail\" \"single\" {\n   name           = \"single\"\n   s3_bucket_name = \"example-trail-bucket\"\n+  enable_log_file_validation = true\n }\n \n resource \"aws_cloudtrail\" \"organization\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf16-lb",
+          "resource": "aws_lb_listener.plain",
+          "control": "elb.https",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: elb.https."
+        },
+        {
+          "case": "tf17-messaging",
+          "resource": "aws_sns_topic.alerts",
+          "control": "sns.encryption",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,6 @@\n resource \"aws_sns_topic\" \"alerts\" {\n   name = \"alerts\"\n+  kms_master_key_id = \"alias/aws/sns\"\n }\n \n resource \"aws_sns_topic\" \"payments\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "regressed",
+          "detail": "SNS Topic Encrypted With AWS Managed Key; SNS topic not encrypted with CMK."
+        },
+        {
+          "case": "tf17-messaging",
+          "resource": "aws_dynamodb_table.sessions",
+          "control": "dynamodb.pitr",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -16,6 +16,10 @@\n     name = \"id\"\n     type = \"S\"\n   }\n+\n+  point_in_time_recovery {\n+    enabled = true\n+  }\n }\n \n resource \"aws_dynamodb_table\" \"ledger\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf18-containers",
+          "resource": "aws_ecr_repository.api",
+          "control": "ecr.scan_on_push",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,9 @@\n resource \"aws_ecr_repository\" \"api\" {\n   name = \"api\"\n+\n+  image_scanning_configuration {\n+    scan_on_push = true\n+  }\n }\n \n resource \"aws_ecr_repository\" \"worker\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf18-containers",
+          "resource": "aws_ecr_repository.api",
+          "control": "ecr.immutable_tags",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,6 @@\n resource \"aws_ecr_repository\" \"api\" {\n   name = \"api\"\n+  image_tag_mutability = \"IMMUTABLE\"\n }\n \n resource \"aws_ecr_repository\" \"worker\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf18-containers",
+          "resource": "aws_eks_cluster.main",
+          "control": "eks.public_endpoint",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: eks.public_endpoint."
+        },
+        {
+          "case": "tf19-storage-logs",
+          "resource": "aws_efs_file_system.shared",
+          "control": "efs.encryption",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -1,5 +1,6 @@\n resource \"aws_efs_file_system\" \"shared\" {\n   creation_token = \"shared\"\n+  encrypted = true\n }\n \n resource \"aws_efs_file_system\" \"vault\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf19-storage-logs",
+          "resource": "aws_cloudwatch_log_group.app",
+          "control": "cloudwatch.retention",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "--- a/main.tf\n+++ b/main.tf\n@@ -9,6 +9,7 @@\n \n resource \"aws_cloudwatch_log_group\" \"app\" {\n   name = \"/app\"\n+  retention_in_days = 365\n }\n \n resource \"aws_cloudwatch_log_group\" \"audit\" {\n",
+          "target_fixed": true,
+          "new_minor": [],
+          "outcome": "verified",
+          "detail": ""
+        },
+        {
+          "case": "tf20-lambda-secret",
+          "resource": "aws_lambda_function.notify",
+          "control": "secrets.hardcoded",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: secrets.hardcoded."
+        },
+        {
+          "case": "tf21-s3-policy",
+          "resource": "aws_s3_bucket.site",
+          "control": "s3.public_policy",
+          "model": "mock-rules-v1",
+          "attempts": 1,
+          "diff": "",
+          "outcome": "declined",
+          "detail": "Mock mode has no rule for: s3.public_policy."
+        }
+      ]
+    },
+    "detection_errors": [],
+    "tool_versions": {
+      "checkov": "3.4.14",
+      "kics": "2.2.1",
+      "trivy": "0.76.2"
+    }
+  }
+}

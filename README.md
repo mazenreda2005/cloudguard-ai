@@ -22,7 +22,7 @@ upload → validate → scan → explain → propose → safety checks → human
 | Upload, scanning, approval, verification, dashboard, reports, audit log | Working and tested with the real scanners |
 | Language model | **Not yet tested with a real model.** Mock mode, with fixed rules, drives the tests and is always labelled |
 | Amazon Bedrock, Anthropic and OpenAI-compatible providers | Written and tested with stand-in responses only |
-| AWS infrastructure | First design (one EC2 instance, S3, CloudWatch, Lambda, IAM, VPC) deployed in `eu-north-1` on 19 December 2026 and tested end to end. Second design written and planned, not yet applied: private subnets in two zones, NAT gateway, internal load balancer, Auto Scaling group, RDS PostgreSQL. See the [architecture diagram](docs/architecture/cloudguard-aws.png) ([draw.io source](docs/architecture/cloudguard-aws.drawio)) |
+| AWS infrastructure | Deployed in `eu-north-1` on 19 December 2026 and tested end to end: private subnets in two zones, NAT gateway, internal load balancer, Auto Scaling group (scale-out and scale-in observed), RDS PostgreSQL, S3, CloudWatch, idle-stop Lambda, team IAM users. See the [architecture diagram](docs/architecture/cloudguard-aws.png) ([draw.io source](docs/architecture/cloudguard-aws.drawio)) |
 
 ## Start
 
